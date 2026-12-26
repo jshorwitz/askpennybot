@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none';"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="AskPenny" />
+    <link rel="manifest" href="./manifest.json" />
+    <title>AskPennyBot - Private On-Device Family Vault</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      .app-wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 16px 18px 72px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .lock-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 16px;
+      }
+      .lock-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+      }
+      .drop-zone {
+        border: 2px dashed var(--teal);
+        border-radius: 12px;
+        padding: 18px;
+        background: var(--surface);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .drop-zone.drag-over {
+        background: var(--good-bg);
+      }
+      .quick-setup-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px;
+      }
+      .quick-setup-grid input {
+        width: 100%;
+        min-height: 42px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #767676;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 0.95rem;
+      }
+      .quick-setup-grid label {
+        display: block;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        margin-bottom: 4px;
+      }
+      .ask-bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .ask-bar input {
+        flex: 1;
+        min-width: 220px;
+        min-height: 44px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        border: 1px solid #767676;
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 0.95rem;
+      }
+      .penny-answer {
+        margin-top: 10px;
+        padding: 13px 15px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        font-size: 0.88rem;
+        white-space: pre-wrap;
+      }
+      .ios-tip {
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-wrap">
+      <header class="lock-bar">
+        <div class="lock-brand">
+          <a href="./" style="text-decoration:none; color:inherit;">AskPenny.bot</a>
+          <span class="pill pill-good" id="runtime-mode-pill">On-Device Only (Zero Cloud)</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-load-sample">Load Demo Family</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-vault">Save Encrypted .pennyvault</button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            Unlock .pennyvault
+            <input type="file" id="vault-file-input" accept=".pennyvault,.json" hidden />
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-wipe-local">Wipe</button>
+        </div>
+      </header>
+
+      <!-- 1. Instant File Drop + 3-Number Family Baseline -->
+      <section class="drop-zone" id="drop-zone">
+        <div>
+          <strong>Drop a Bank / Card CSV or School &amp; Sports .ics Calendar</strong>
+          <div class="ios-tip">
+            Parsed 100% inside your device memory. Nothing is uploaded anywhere. On iPhone: tap Share -&gt; Add to Home Screen.
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            + Choose CSV or .ics
+            <input type="file" id="data-file-input" accept=".csv,.ics" multiple hidden />
+          </label>
+        </div>
+      </section>
+
+      <!-- 2. 4-Box Cash & Leak KPI Strip -->
+      <div class="stat-row" id="kpi-strip"></div>
+
+      <!-- 3. Ask Penny Bar -->
+      <section class="card">
+        <div class="card-head" style="margin-bottom: 10px;">
+          <div>
+            <h2>Ask Penny</h2>
+            <p class="muted">Test a purchase, hunt subscription leaks, or draft your Monday 7:30 AM couple email.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-draft-monday">Open Monday Couple Email</button>
+        </div>
+        <div class="chips-wrap" style="margin-bottom: 10px;" id="prompt-chips">
+          <button type="button" class="chip-btn" data-q="Can we afford $320 for ski passes this weekend?">Can we afford $320 ski passes?</button>
+          <button type="button" class="chip-btn" data-q="Which recurring subscriptions can we cancel today?">Show subscriptions to cancel</button>
+          <button type="button" class="chip-btn" data-q="How do we pinch 30-50% on kids clothes and cleats?">Kids clothes &amp; cleats deals</button>
+          <button type="button" class="chip-btn" data-q="Do we have any school or sports schedule overlaps?">Check schedule conflicts</button>
+        </div>
+        <form id="ask-form" class="ask-bar">
+          <label for="ask-input" class="visually-hidden">Ask Penny a household question</label>
+          <input id="ask-input" type="text" placeholder="e.g. Can we afford $450 for spring soccer cleats and groceries?" required />
+          <button type="submit" class="btn btn-primary">Ask Penny</button>
+        </form>
+        <div id="penny-answer" class="penny-answer" hidden></div>
+      </section>
+
+      <!-- 4. Family Baseline Guardrails -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Family Cash Floor &amp; Monthly Guardrails</h2>
+            <p class="muted">Set your 4 numbers once. Penny defends your safety floor automatically.</p>
+          </div>
+        </div>
+        <div class="quick-setup-grid" style="margin-bottom: 14px;">
+          <div>
+            <label for="inp-checking">Checking Cash ($)</label>
+            <input id="inp-checking" type="number" step="100" value="18500" />
+          </div>
+          <div>
+            <label for="inp-floor">Hard Safety Floor ($)</label>
+            <input id="inp-floor" type="number" step="500" value="10000" />
+          </div>
+          <div>
+            <label for="inp-income">Monthly Net Pay ($)</label>
+            <input id="inp-income" type="number" step="100" value="9200" />
+          </div>
+          <div>
+            <label for="inp-partner">Partner Email (for Monday check-in)</label>
+            <input id="inp-partner" type="email" placeholder="partner@example.com" style="font-family:var(--font-sans);" />
+          </div>
+        </div>
+        <div id="guardrails-bars" class="guardrails-stack"></div>
+      </section>
+
+      <!-- 5. Two-Column Subscription Kill-List & Kids/Family Schedule Radar -->
+      <div class="two-col">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Subscription Kill-List</h2>
+              <p class="muted" id="subs-sub">Auto-detected from your CSV or demo data.</p>
+            </div>
+          </div>
+          <div id="subs-list" class="simple-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>School &amp; Sports Conflict Radar</h2>
+              <p class="muted" id="sched-sub">Drop any TeamSnap, GameChanger, or school .ics file.</p>
+            </div>
+          </div>
+          <div id="sched-list" class="simple-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Encrypted Vault Passphrase Dialog -->
+    <dialog id="pass-dialog" aria-labelledby="pass-dialog-title" closedby="any">
+      <div class="dialog-header">
+        <h1 id="pass-dialog-title">Encrypt Vault File (AES-256-GCM)</h1>
+        <form method="dialog">
+          <button type="submit" value="cancel" class="btn-close" aria-label="Close">X</button>
+        </form>
+      </div>
+      <p class="muted" style="margin-bottom: 12px;" id="pass-dialog-desc">
+        Choose a passphrase. Your vault is encrypted on-device with Web Crypto PBKDF2-SHA256 + AES-256-GCM so you can store it safely in iCloud Drive or Files.
+      </p>
+      <form id="pass-form" class="dialog-form">
+        <label for="vault-passphrase">Vault Passphrase</label>
+        <input id="vault-passphrase" type="password" minlength="8" autocomplete="new-password" required />
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-pass">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-confirm-pass">Encrypt &amp; Download</button>
+        </div>
+        <p class="status-msg" id="pass-status"></p>
+      </form>
+    </dialog>
+
+    <script type="module">
+      const CANCEL_URLS = [
+        { rx: /netflix/i, name: 'Netflix', url: 'https://www.netflix.com/cancelplan' },
+        { rx: /hulu/i, name: 'Hulu', url: 'https://secure.hulu.com/account' },
+        { rx: /apple\.com\/bill|itunes|app store/i, name: 'Apple Subscriptions', url: 'https://apps.apple.com/account/subscriptions' },
+        { rx: /prime video|amzn digital|kindle/i, name: 'Amazon Channels / Kindle', url: 'https://www.amazon.com/gp/video/settings/channels' },
+        { rx: /audible/i, name: 'Audible', url: 'https://www.audible.com/account/overview' },
+        { rx: /spotify/i, name: 'Spotify', url: 'https://www.spotify.com/us/account/overview/' },
+        { rx: /uber\s*\*?\s*one|uber pass/i, name: 'Uber One', url: 'https://account.uber.com' },
+        { rx: /doordash|dashpass/i, name: 'DashPass', url: 'https://www.doordash.com/consumer/manage_plan/' },
+        { rx: /youtube|google\s*\*youtube/i, name: 'YouTube Premium', url: 'https://www.youtube.com/paid_memberships' },
+        { rx: /disney/i, name: 'Disney+', url: 'https://www.disneyplus.com/account' },
+        { rx: /max\.com|hbo/i, name: 'Max', url: 'https://auth.max.com/subscription' },
+        { rx: /oura/i, name: 'Oura Membership', url: 'https://membership.ouraring.com' },
+        { rx: /sirius/i, name: 'SiriusXM', url: 'https://care.siriusxm.com' },
+        { rx: /nytimes|new york times/i, name: 'NYTimes', url: 'https://myaccount.nytimes.com/seg/subscription' },
+      ];
+
+      const isLocalDesktopDaemon = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+      if (isLocalDesktopDaemon) {
+        const pill = document.getElementById('runtime-mode-pill');
+        pill.textContent = 'Local Desktop Vault (127.0.0.1)';
+      } else if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      const DEFAULT_STATE = {
+        checking: 18500,
+        floor: 10000,
+        income: 9200,
+        partnerEmail: '',
+        caps: {
+          groceries: { label: 'Groceries & Warehouse', cap: 1200, spent: 0 },
+          kids: { label: 'Kids Clothes, Cleats & Activities', cap: 650, spent: 0 },
+          utilities: { label: 'Fixed Housing, Utilities & Taxes', cap: 4600, spent: 4450 },
+          discretionary: { label: 'Discretionary, Dining & Cards', cap: 600, spent: 0 },
+        },
+        subscriptions: [],
+        events: [],
+        txCount: 0,
+      };
+
+      let state = structuredClone(DEFAULT_STATE);
+
+      function fmt(n) {
+        return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      }
+
+      function esc(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      async function persistIfLocalDesktop() {
+        if (!isLocalDesktopDaemon) return;
+        try {
+          await fetch('/api/local-state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state),
+          });
+        } catch {}
+      }
+
+      function loadDemoFamily() {
+        state = {
+          checking: 24800,
+          floor: 12000,
+          income: 11400,
+          partnerEmail: '',
+          caps: {
+            groceries: { label: 'Groceries & Warehouse', cap: 1300, spent: 840 },
+            kids: { label: 'Kids Clothes, Cleats & Activities', cap: 700, spent: 410 },
+            utilities: { label: 'Fixed Housing, Utilities & Taxes', cap: 5400, spent: 5320 },
+            discretionary: { label: 'Discretionary, Dining & Cards', cap: 600, spent: 465 },
+          },
+          subscriptions: [
+            { id: 's1', name: 'Apple Subscriptions (5 separate charges)', monthly: 114.95, url: 'https://apps.apple.com/account/subscriptions', cancelled: false },
+            { id: 's2', name: 'Hulu + Live TV', monthly: 89.99, url: 'https://secure.hulu.com/account', cancelled: false },
+            { id: 's3', name: 'Prime Video Add-On Channels', monthly: 27.98, url: 'https://www.amazon.com/gp/video/settings/channels', cancelled: false },
+            { id: 's4', name: 'Uber One Membership', monthly: 9.99, url: 'https://account.uber.com', cancelled: false },
+          ],
+          events: [
+            { title: 'U11 Soccer Practice', date: '2027-01-06', start: '16:30', end: '18:00', loc: 'Westlake Field 2', overlap: true },
+            { title: 'Elementary Winter Concert', date: '2027-01-06', start: '17:00', end: '18:15', loc: 'School Auditorium', overlap: true },
+            { title: 'Saturday Futsal Match', date: '2027-01-09', start: '09:00', end: '10:00', loc: 'Indoor Court B', overlap: false },
+          ],
+          txCount: 48,
+        };
+        syncInputsFromState();
+        render();
+        persistIfLocalDesktop();
+      }
+
+      function parseCsvRows(text) {
+        const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
+        if (lines.length < 2) return [];
+        const splitLine = (line) => {
+          const out = [];
+          let cur = '';
+          let q = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') { q = !q; continue; }
+            if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; continue; }
+            cur += ch;
+          }
+          out.push(cur.trim());
+          return out;
+        };
+        const headers = splitLine(lines[0]).map((h) => h.toLowerCase());
+        const descIdx = headers.findIndex((h) => /merchant|description|name|payee/.test(h));
+        const amtIdx = headers.findIndex((h) => /amount|debit|charge/.test(h));
+        const typeIdx = headers.findIndex((h) => /^type$/.test(h));
+        if (descIdx === -1 || amtIdx === -1) return [];
+
+        const rows = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = splitLine(lines[i]);
+          if (typeIdx >= 0 && /payment|credit/i.test(cols[typeIdx] || '')) continue;
+          const rawAmt = Number.parseFloat((cols[amtIdx] || '').replace(/[$,]/g, ''));
+          if (!Number.isFinite(rawAmt) || rawAmt === 0) continue;
+          // Handle both Apple Card (positive purchase) and Chase/Bank (negative outflow)
+          const spend = headers[amtIdx].includes('usd') ? (rawAmt > 0 ? rawAmt : 0) : Math.abs(rawAmt < 0 ? rawAmt : rawAmt);
+          if (spend <= 0) continue;
+          rows.push({ desc: cols[descIdx] || 'Merchant', amount: spend });
+        }
+        return rows;
+      }
+
+      function ingestCsvText(text) {
+        const rows = parseCsvRows(text);
+        if (!rows.length) return 0;
+        let groc = 0, kids = 0, util = 0, disc = 0;
+        const subBuckets = new Map();
+
+        for (const r of rows) {
+          const d = r.desc;
+          const matchedSub = CANCEL_URLS.find((c) => c.rx.test(d));
+          if (matchedSub) {
+            const prev = subBuckets.get(matchedSub.name) || { count: 0, total: 0, url: matchedSub.url };
+            prev.count += 1;
+            prev.total += r.amount;
+            subBuckets.set(matchedSub.name, prev);
+          }
+          if (/costco|trader joe|whole foods|safeway|kroger|grocery|fred meyer|albertsons|target/i.test(d)) {
+            groc += r.amount;
+          } else if (/soccer|nike|adidas|rei|old navy|gap|sport|cleat|futsal|baseball|dance|swim/i.test(d)) {
+            kids += r.amount;
+          } else if (/electric|pge|water|gas|waste|xfinity|verizon|mortgage|tax|insurance/i.test(d)) {
+            util += r.amount;
+          } else {
+            disc += r.amount;
+          }
+        }
+
+        state.caps.groceries.spent = Math.round(groc);
+        state.caps.kids.spent = Math.round(kids);
+        if (util > 0) state.caps.utilities.spent = Math.round(util);
+        state.caps.discretionary.spent = Math.round(disc);
+        state.txCount += rows.length;
+
+        const subs = [];
+        for (const [name, info] of subBuckets.entries()) {
+          subs.push({
+            id: 'sub_' + name.toLowerCase().replace(/[^a-z0-9]/g, ''),
+            name: info.count > 1 ? `${name} (${info.count} charges)` : name,
+            monthly: Number(info.total.toFixed(2)),
+            url: info.url,
+            cancelled: false,
+          });
+        }
+        if (subs.length > 0) {
+          state.subscriptions = subs.sort((a, b) => b.monthly - a.monthly);
+        }
+        render();
+        persistIfLocalDesktop();
+        return rows.length;
+      }
+
+      function ingestIcsText(text) {
+        const blocks = text.split('BEGIN:VEVENT').slice(1);
+        const parsed = [];
+        for (const blk of blocks) {
+          const unfolded = blk.replace(/\r?\n[ \t]/g, '');
+          const get = (k) => {
+            const m = unfolded.match(new RegExp('^' + k + '(?:;[^:]*)?:(.*)$', 'mi'));
+            return m ? m[1].trim() : '';
+          };
+          const summary = get('SUMMARY').replace(/\\,/g, ',');
+          const dt = get('DTSTART');
+          const dtEnd = get('DTEND');
+          if (!summary || dt.length < 8) continue;
+          const date = `${dt.slice(0, 4)}-${dt.slice(4, 6)}-${dt.slice(6, 8)}`;
+          const start = dt.includes('T') && dt.length >= 13 ? `${dt.slice(9, 11)}:${dt.slice(11, 13)}` : '';
+          const end = dtEnd.includes('T') && dtEnd.length >= 13 ? `${dtEnd.slice(9, 11)}:${dtEnd.slice(11, 13)}` : '';
+          parsed.push({ title: summary, date, start, end, loc: get('LOCATION').replace(/\\,/g, ','), overlap: false });
+        }
+        parsed.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+        for (let i = 0; i < parsed.length; i++) {
+          for (let j = i + 1; j < parsed.length; j++) {
+            if (parsed[i].date === parsed[j].date && parsed[i].start && parsed[j].start) {
+              const s1 = parsed[i].start, e1 = parsed[i].end || s1;
+              const s2 = parsed[j].start, e2 = parsed[j].end || s2;
+              if (s1 < e2 && s2 < e1) {
+                parsed[i].overlap = true;
+                parsed[j].overlap = true;
+              }
+            }
+          }
+        }
+        state.events = parsed.slice(0, 20);
+        render();
+        persistIfLocalDesktop();
+        return parsed.length;
+      }
+
+      function computeTotals() {
+        const cushion = state.checking - state.floor;
+        const plannedOut = Object.values(state.caps).reduce((s, c) => s + Number(c.cap || 0), 0);
+        const monthlySurplus = state.income - plannedOut;
+        const activeLeak = state.subscriptions.filter((s) => !s.cancelled).reduce((s, x) => s + x.monthly, 0);
+        const savedLeak = state.subscriptions.filter((s) => s.cancelled).reduce((s, x) => s + x.monthly, 0);
+        const overlaps = state.events.filter((e) => e.overlap).length;
+        return { cushion, plannedOut, monthlySurplus, activeLeak, savedLeak, overlaps };
+      }
+
+      function answerQuestion(q) {
+        const t = computeTotals();
+        const lower = q.toLowerCase();
+        const amtMatch = q.match(/\$\s*([\d,]+(?:\.\d{1,2})?)/) || q.match(/\b(\d{2,5})\s*(?:dollars|bucks)\b/i);
+
+        if (amtMatch && /afford|buy|spend|pass|ticket|cleat|trip/i.test(lower)) {
+          const amt = Number.parseFloat(amtMatch[1].replace(/,/g, ''));
+          const newCushion = t.cushion - amt;
+          const bucket = /grocer|costco/i.test(lower)
+            ? state.caps.groceries
+            : /kid|cleat|soccer|shoe|jacket/i.test(lower)
+              ? state.caps.kids
+              : state.caps.discretionary;
+          const afterBucket = bucket.spent + amt;
+          const verdict =
+            newCushion < 0
+              ? `HOLD: Spending ${fmt(amt)} breaches your ${fmt(state.floor)} safety floor by ${fmt(Math.abs(newCushion))}.`
+              : afterBucket > bucket.cap
+                ? `OFFSET FIRST: Preserves your ${fmt(state.floor)} floor (${fmt(newCushion)} cushion left), but exceeds ${bucket.label} by ${fmt(afterBucket - bucket.cap)}. Cancel ${fmt(t.activeLeak)}/mo in open subscription leaks to offset it.`
+                : `YES - FITS GUARDRAILS: Keeps ${fmt(newCushion)} above your ${fmt(state.floor)} floor and stays inside ${bucket.label} (${fmt(afterBucket)} / ${fmt(bucket.cap)}).`;
+          return `${verdict}\n- Checking after purchase: ${fmt(state.checking - amt)}\n- Monthly surplus target: ${t.monthlySurplus >= 0 ? '+' : '-'}${fmt(Math.abs(t.monthlySurplus))}/mo`;
+        }
+
+        if (/cancel|subscription|leak|zombie/i.test(lower)) {
+          const open = state.subscriptions.filter((s) => !s.cancelled);
+          if (!open.length) return 'Zero active subscription leaks found right now. Drop a bank or Apple Card CSV above to scan a fresh statement.';
+          return `Open Subscription Leaks: $${t.activeLeak.toFixed(2)}/mo ($${(t.activeLeak * 12).toFixed(0)}/yr)\n` +
+            open.map((s) => `- ${s.name}: $${s.monthly.toFixed(2)}/mo -> ${s.url}`).join('\n');
+        }
+
+        if (/overlap|schedule|sport|school|conflict/i.test(lower)) {
+          if (!state.events.length) return 'No calendar events loaded yet. Drop a TeamSnap, GameChanger, or school .ics file above to detect carpool overlaps.';
+          const bad = state.events.filter((e) => e.overlap);
+          return bad.length
+            ? `Found ${bad.length} overlapping family events requiring split pickup:\n` + bad.map((e) => `- ${e.date} ${e.start}-${e.end}: ${e.title} (${e.loc || 'TBD'})`).join('\n')
+            : `All ${state.events.length} upcoming school and sports events are conflict-free.`;
+        }
+
+        return [
+          'Penny-Pincher Playbook for Kids Clothes, Shoes & Gear (30-60% Off Retail):',
+          '- Youth Cleats & Training Gear: Batch seasonal orders during 25-40% off flash sales + loyalty club points; never pay $35 overseas sneaker shipping when Nike/Adidas member apps give free shipping + 60-day wear-test returns.',
+          '- Everyday School Hoodies, Joggers & Socks: Buy multipacks and winter jackets at Costco / Nordstrom Rack / Old Navy clearance (50-65% under mall MSRP).',
+          '- Outgrown Outerwear: Use Patagonia Worn Wear & REI Re/Supply trade-in credit so last winter\'s jacket funds next winter\'s size up.',
+        ].join('\n');
+      }
+
+      function render() {
+        const t = computeTotals();
+        document.getElementById('kpi-strip').innerHTML = [
+          { label: 'Checking Cash', val: fmt(state.checking), sub: `${state.txCount} transactions analyzed locally`, cls: '' },
+          { label: 'Cushion Above Floor', val: fmt(t.cushion), sub: `Hard floor: ${fmt(state.floor)}`, cls: t.cushion < 1000 ? 'color:var(--urgent-ink);' : 'color:var(--good-ink);' },
+          { label: 'Monthly Surplus', val: `${t.monthlySurplus >= 0 ? '+' : '-'}${fmt(Math.abs(t.monthlySurplus))}/mo`, sub: `${fmt(state.income)} net vs ${fmt(t.plannedOut)} plan`, cls: t.monthlySurplus >= 0 ? 'color:var(--good-ink);' : 'color:var(--urgent-ink);' },
+          { label: 'Subscription Leaks', val: `$${t.activeLeak.toFixed(0)}/mo`, sub: `$${(t.activeLeak * 12).toFixed(0)}/yr to cut ($${t.savedLeak.toFixed(0)}/mo saved)`, cls: t.activeLeak > 0 ? 'color:var(--attention-ink);' : 'color:var(--good-ink);' },
+        ]
+          .map((k) => `<div class="stat-box"><div class="stat-box-label">${esc(k.label)}</div><div class="stat-box-val" style="${k.cls}">${esc(k.val)}</div><div class="stat-box-sub">${esc(k.sub)}</div></div>`)
+          .join('');
+
+        document.getElementById('guardrails-bars').innerHTML = Object.entries(state.caps)
+          .map(([key, g]) => {
+            const cap = Math.max(1, g.cap);
+            const pct = Math.round((g.spent / cap) * 100);
+            const fill = pct >= 100 ? 'var(--urgent-ink)' : pct >= 80 ? 'var(--attention-ink)' : 'var(--teal)';
+            const pill = pct >= 100 ? 'pill-urgent' : pct >= 80 ? 'pill-attention' : 'pill-good';
+            return `<div class="guard-item">
+              <div class="guard-top">
+                <span class="guard-title">${esc(g.label)}</span>
+                <span class="guard-amounts">${fmt(g.spent)} / ${fmt(g.cap)} <span class="pill ${pill}">${pct}%</span></span>
+              </div>
+              <progress class="cap-progress" style="--progress-bar-fill:${fill};" max="${cap}" value="${Math.min(cap, g.spent)}"></progress>
+              <div class="guard-meta">
+                <span>Weekly pace target: ${fmt(Math.round((g.cap * 12) / 52))}/wk</span>
+                <button type="button" class="btn-text edit-cap-btn" data-cap="${esc(key)}">Adjust cap</button>
+              </div>
+            </div>`;
+          })
+          .join('');
+
+        for (const btn of document.querySelectorAll('.edit-cap-btn')) {
+          btn.addEventListener('click', () => {
+            const k = btn.getAttribute('data-cap');
+            const next = prompt(`New monthly cap ($) for ${state.caps[k].label}:`, String(state.caps[k].cap));
+            if (next !== null && Number.isFinite(Number(next))) {
+              state.caps[k].cap = Math.max(0, Math.round(Number(next)));
+              render();
+              persistIfLocalDesktop();
+            }
+          });
+        }
+
+        const subsEl = document.getElementById('subs-list');
+        document.getElementById('subs-sub').textContent = state.subscriptions.length
+          ? `$${t.activeLeak.toFixed(2)}/mo open leaks | $${t.savedLeak.toFixed(2)}/mo canceled`
+          : 'Drop a bank/card CSV or click Load Demo Family.';
+        subsEl.innerHTML = !state.subscriptions.length
+          ? '<div class="muted">No recurring subscriptions scanned yet.</div>'
+          : state.subscriptions
+              .map(
+                (s) => `<div class="simple-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <strong>${esc(s.name)}</strong>
+                    <div class="conn-sub">$${s.monthly.toFixed(2)}/mo ($${(s.monthly * 12).toFixed(0)}/yr)</div>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    ${!s.cancelled ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="text-decoration:none;">Cancel Page</a>` : ''}
+                    <button type="button" class="btn btn-secondary btn-sm toggle-sub" data-id="${esc(s.id)}">${s.cancelled ? 'Canceled' : 'Mark Cut'}</button>
+                  </div>
+                </div>`
+              )
+              .join('');
+
+        for (const btn of subsEl.querySelectorAll('.toggle-sub')) {
+          btn.addEventListener('click', () => {
+            const item = state.subscriptions.find((x) => x.id === btn.getAttribute('data-id'));
+            if (item) {
+              item.cancelled = !item.cancelled;
+              render();
+              persistIfLocalDesktop();
+            }
+          });
+        }
+
+        const schedEl = document.getElementById('sched-list');
+        document.getElementById('sched-sub').textContent = state.events.length
+          ? `${state.events.length} events (${t.overlaps} overlap alerts)`
+          : 'Drop a school or youth sports .ics calendar file.';
+        schedEl.innerHTML = !state.events.length
+          ? '<div class="muted">No schedule events loaded yet.</div>'
+          : state.events
+              .map(
+                (e) => `<div class="simple-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <div>
+                    <strong>${esc(e.title)}</strong>
+                    <div class="conn-sub">${esc(e.date)} ${esc(e.start ? `${e.start}-${e.end}` : 'All day')} ${e.loc ? `- ${esc(e.loc)}` : ''}</div>
+                  </div>
+                  <span class="pill ${e.overlap ? 'pill-urgent' : 'pill-good'}">${e.overlap ? 'Overlap' : 'Clear'}</span>
+                </div>`
+              )
+              .join('');
+      }
+
+      function syncInputsFromState() {
+        document.getElementById('inp-checking').value = state.checking;
+        document.getElementById('inp-floor').value = state.floor;
+        document.getElementById('inp-income').value = state.income;
+        document.getElementById('inp-partner').value = state.partnerEmail || '';
+      }
+
+      for (const [id, field] of [['inp-checking', 'checking'], ['inp-floor', 'floor'], ['inp-income', 'income']]) {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state[field] = Number(e.target.value || 0);
+          render();
+          persistIfLocalDesktop();
+        });
+      }
+      document.getElementById('inp-partner').addEventListener('input', (e) => {
+        state.partnerEmail = e.target.value.trim();
+        persistIfLocalDesktop();
+      });
+
+      async function handleFiles(fileList) {
+        let csvRows = 0, icsEvents = 0;
+        for (const f of fileList) {
+          const txt = await f.text();
+          if (f.name.toLowerCase().endsWith('.ics') || txt.includes('BEGIN:VCALENDAR')) {
+            icsEvents += ingestIcsText(txt);
+          } else {
+            csvRows += ingestCsvText(txt);
+          }
+        }
+        const ans = document.getElementById('penny-answer');
+        ans.hidden = false;
+        ans.textContent = `Scanned locally on your device: ${csvRows} bank/card transactions and ${icsEvents} calendar events. Zero bytes left your device.`;
+      }
+
+      document.getElementById('data-file-input').addEventListener('change', (e) => {
+        if (e.target.files?.length) handleFiles(e.target.files);
+      });
+      const dz = document.getElementById('drop-zone');
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag-over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('drag-over');
+        if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+      });
+
+      document.getElementById('ask-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('ask-input').value.trim();
+        if (!q) return;
+        const ans = document.getElementById('penny-answer');
+        ans.hidden = false;
+        ans.textContent = answerQuestion(q);
+      });
+      for (const chip of document.querySelectorAll('#prompt-chips .chip-btn')) {
+        chip.addEventListener('click', () => {
+          const q = chip.getAttribute('data-q') || '';
+          document.getElementById('ask-input').value = q;
+          const ans = document.getElementById('penny-answer');
+          ans.hidden = false;
+          ans.textContent = answerQuestion(q);
+        });
+      }
+
+      document.getElementById('btn-load-sample').addEventListener('click', loadDemoFamily);
+      document.getElementById('btn-wipe-local').addEventListener('click', () => {
+        state = structuredClone(DEFAULT_STATE);
+        syncInputsFromState();
+        document.getElementById('penny-answer').hidden = true;
+        render();
+        persistIfLocalDesktop();
+      });
+
+      document.getElementById('btn-draft-monday').addEventListener('click', () => {
+        const t = computeTotals();
+        const subj = `Family Weekly Budget Pacing: ${fmt(state.checking)} Cash (${fmt(t.cushion)} Above Floor)`;
+        const body = [
+          'Hi,',
+          '',
+          `Here is our Monday 7:30 AM household pacing check-in:`,
+          `1. Cash & Floor: ${fmt(state.checking)} checking (${fmt(t.cushion)} cushion above our ${fmt(state.floor)} safety floor).`,
+          `2. Monthly Plan: ${t.monthlySurplus >= 0 ? '+' : '-'}${fmt(Math.abs(t.monthlySurplus))}/mo net target.`,
+          `3. Groceries: ${fmt(state.caps.groceries.spent)} / ${fmt(state.caps.groceries.cap)} | Discretionary: ${fmt(state.caps.discretionary.spent)} / ${fmt(state.caps.discretionary.cap)}.`,
+          `4. Subscriptions to Cut: $${t.activeLeak.toFixed(2)}/mo | Schedule Overlaps: ${t.overlaps}.`,
+          '',
+          '- Penny (AskPenny.bot On-Device Vault)',
+        ].join('\n');
+        location.href = `mailto:${encodeURIComponent(state.partnerEmail)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      });
+
+      // Web Crypto AES-256-GCM + PBKDF2-SHA256 (.pennyvault)
+      async function deriveAesKey(passphrase, saltBytes) {
+        const enc = new TextEncoder();
+        const baseKey = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: saltBytes, iterations: 250000, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      const toB64 = (u8) => btoa(String.fromCharCode(...u8));
+      const fromB64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+
+      let pendingVaultFile = null;
+      const passDlg = document.getElementById('pass-dialog');
+      document.getElementById('btn-cancel-pass').addEventListener('click', () => passDlg.close());
+
+      document.getElementById('btn-export-vault').addEventListener('click', () => {
+        pendingVaultFile = null;
+        document.getElementById('pass-dialog-title').textContent = 'Save Encrypted .pennyvault';
+        document.getElementById('btn-confirm-pass').textContent = 'Encrypt & Download';
+        document.getElementById('vault-passphrase').value = '';
+        document.getElementById('pass-status').textContent = '';
+        passDlg.showModal();
+      });
+
+      document.getElementById('vault-file-input').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        pendingVaultFile = f;
+        document.getElementById('pass-dialog-title').textContent = 'Unlock Encrypted .pennyvault';
+        document.getElementById('btn-confirm-pass').textContent = 'Decrypt Vault';
+        document.getElementById('vault-passphrase').value = '';
+        document.getElementById('pass-status').textContent = '';
+        passDlg.showModal();
+        e.target.value = '';
+      });
+
+      document.getElementById('pass-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pass = document.getElementById('vault-passphrase').value;
+        const statusEl = document.getElementById('pass-status');
+        try {
+          if (!pendingVaultFile) {
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const key = await deriveAesKey(pass, salt);
+            const pt = new TextEncoder().encode(JSON.stringify(state));
+            const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, pt));
+            const bundle = JSON.stringify({ v: 1, alg: 'AES-256-GCM-PBKDF2-250K', salt: toB64(salt), iv: toB64(iv), ct: toB64(ct) }, null, 2);
+            const blob = new Blob([bundle], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `family-${new Date().toISOString().slice(0, 10)}.pennyvault`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            passDlg.close();
+          } else {
+            const raw = JSON.parse(await pendingVaultFile.text());
+            const key = await deriveAesKey(pass, fromB64(raw.salt));
+            const ptBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(raw.iv) }, key, fromB64(raw.ct));
+            state = JSON.parse(new TextDecoder().decode(ptBuf));
+            syncInputsFromState();
+            render();
+            persistIfLocalDesktop();
+            passDlg.close();
+          }
+        } catch {
+          statusEl.textContent = 'Wrong passphrase or tampered vault file.';
+        }
+      });
+
+      async function boot() {
+        if (isLocalDesktopDaemon) {
+          try {
+            const r = await fetch('/api/local-state');
+            if (r.ok) {
+              const saved = await r.json();
+              if (saved && typeof saved.checking === 'number') {
+                state = saved;
+                syncInputsFromState();
+              }
+            }
+          } catch {}
+        }
+        render();
+      }
+      boot();
+    </script>
+  </body>
+</html>

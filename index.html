@@ -3,18 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AskPennyBot (askpenny.bot) - Build Your Own Private Family Household Bot</title>
+    <title>AskPenny.bot - Your Private Family Bot (Runs on Your Device)</title>
+    <link rel="manifest" href="./manifest.json" />
     <link rel="stylesheet" href="./styles.css" />
     <style>
-      .bp-wrap {
-        max-width: 900px;
+      .site-wrap {
+        max-width: 1000px;
         margin: 0 auto;
-        padding: 36px 20px 80px;
+        padding: 24px 20px 72px;
         display: flex;
         flex-direction: column;
-        gap: 24px;
+        gap: 28px;
       }
-      .bp-topbar {
+      .nav-bar {
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
@@ -23,302 +24,419 @@
         padding: 10px 16px;
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 10px;
+        border-radius: 12px;
       }
-      .bp-brand {
+      .nav-logo {
         display: flex;
         align-items: center;
         gap: 10px;
-        font-weight: 700;
+        font-weight: 800;
         font-size: 1.05rem;
-        letter-spacing: -0.01em;
+        letter-spacing: -0.02em;
       }
-      .bp-hero {
+      .hero-split {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+        gap: 20px;
+        align-items: stretch;
+      }
+      .hero-copy {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 34px 30px;
+        border-radius: 16px;
+        padding: 32px 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
       }
-      .bp-eyebrow {
-        display: inline-block;
-        font-size: 0.76rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--teal);
-        margin-bottom: 8px;
-      }
-      .bp-hero h1 {
-        margin: 0 0 12px;
-        font-size: clamp(1.65rem, 3.6vw, 2.35rem);
-        line-height: 1.16;
-        letter-spacing: -0.02em;
+      .hero-copy h1 {
+        margin: 8px 0 10px;
+        font-size: clamp(1.85rem, 3.8vw, 2.55rem);
+        line-height: 1.1;
+        letter-spacing: -0.03em;
         text-wrap: balance;
       }
-      .bp-lead {
-        margin: 0 0 22px;
-        font-size: 1.02rem;
+      .hero-sub {
+        margin: 0;
+        font-size: 1rem;
         color: var(--ink-muted);
-        max-width: 70ch;
+        line-height: 1.48;
       }
-      .bp-hero-actions {
+      .cta-row {
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
-        align-items: center;
       }
-      .bp-grid-3 {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      .trust-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .demo-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
         gap: 14px;
       }
-      .bp-step-num {
+      .demo-window-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.78rem;
         font-family: var(--font-mono);
-        font-size: 0.76rem;
+        color: var(--ink-muted);
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .demo-screen {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        min-height: 185px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .demo-q {
+        align-self: flex-end;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 7px 11px;
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      .demo-a {
+        background: var(--surface);
+        border-left: 3px solid var(--teal);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 0.84rem;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .pillars-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+        gap: 12px;
+      }
+      .pillar-tile {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .pillar-tag {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
         font-weight: 700;
         color: var(--teal);
-        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
       }
-      .bp-prompt-box {
+      .pillar-tile strong {
+        font-size: 0.96rem;
+      }
+      .pillar-tile span {
+        font-size: 0.84rem;
+        color: var(--ink-muted);
+      }
+      .install-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+        gap: 14px;
+      }
+      .install-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .install-card h2 {
+        margin: 4px 0 6px;
+        font-size: 1.05rem;
+      }
+      .prompt-pre {
         background: var(--bg);
         border: 1px solid var(--border);
         border-radius: 10px;
-        padding: 16px;
+        padding: 14px;
         font-family: var(--font-mono);
-        font-size: 0.82rem;
-        line-height: 1.55;
+        font-size: 0.8rem;
         white-space: pre-wrap;
-        overflow-x: auto;
-        margin: 0;
+        margin: 10px 0 0;
       }
-      .bp-footer {
-        text-align: center;
-        font-size: 0.82rem;
+      .site-foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.8rem;
         color: var(--ink-muted);
-        padding-top: 12px;
+        padding-top: 8px;
       }
     </style>
   </head>
   <body>
-    <main class="bp-wrap">
-      <nav class="bp-topbar" aria-label="AskPennyBot navigation">
-        <div class="bp-brand">
-          <span>AskPennyBot</span>
-          <span class="pill pill-good">askpenny.bot</span>
+    <main class="site-wrap">
+      <nav class="nav-bar" aria-label="Primary">
+        <div class="nav-logo">
+          <span>AskPenny.bot</span>
+          <span class="pill pill-good">100% On-Device</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a href="#six-pillars" class="btn btn-ghost btn-sm" style="text-decoration:none;">What Penny Runs</a>
-          <a href="#how-it-works" class="btn btn-ghost btn-sm" style="text-decoration:none;">15-Min Setup</a>
-          <a href="#starter-prompt" class="btn btn-primary btn-sm" style="text-decoration:none;">Copy Starter Prompt</a>
+          <a href="./downloads/AskPennyBot-Local.zip" class="btn btn-secondary btn-sm" style="text-decoration:none;">Download Mac / PC</a>
+          <a href="./app.html" class="btn btn-primary btn-sm" style="text-decoration:none;">Open Private App</a>
         </div>
       </nav>
 
-      <header class="bp-hero">
-        <span class="bp-eyebrow">AskPennyBot - Open Family Household Blueprint</span>
-        <h1>Build Your Own Private Family Household Bot That Runs the Chaos and Pinches Every Penny</h1>
-        <p class="bp-lead">
-          Nobody wants to hand their family bank accounts, utility logins, and kids schedules to Big Tech ad clouds or pay $15/month for another budgeting app nobody opens. With <strong>AskPennyBot</strong>, any family can spin up a private, encrypted household bot in 15 minutes: both partners simply email Penny like a teammate to guard the budget, hunt promo codes on kids clothes, catch school and sports schedule overlaps, track bills and taxes, and never miss a return window or deadline.
-        </p>
-        <div class="bp-hero-actions">
-          <a href="#starter-prompt" class="btn btn-primary" style="text-decoration:none;">Build Your Own AskPennyBot (Free Guide)</a>
-          <a href="#six-pillars" class="btn btn-secondary" style="text-decoration:none;">See All 6 Household Pillars</a>
-          <a href="#privacy-architecture" class="btn btn-ghost" style="text-decoration:none;">Why Families Trust It</a>
-        </div>
-      </header>
-
-      <section id="six-pillars" aria-labelledby="pillars-heading">
-        <div class="card-head" style="margin-bottom: 12px;">
+      <!-- Split Hero: Short Punchy Copy + Live Interactive Penny Preview -->
+      <section class="hero-split" aria-label="Introduction">
+        <div class="hero-copy">
           <div>
-            <h2 id="pillars-heading">Starts With Saving Money. Stays Because It Runs Your Whole Household.</h2>
-            <p class="muted">Finance is the Day-1 New Year wedge that pays for itself immediately, while everyday family logistics make Penny indispensable all year.</p>
+            <span class="pillar-tag">Private Family Household Bot</span>
+            <h1>Your family's money and life. Never on a cloud server.</h1>
+            <p class="hero-sub">
+              Drop a bank CSV or kids' sports calendar. Penny guards your cash safety floor, kills forgotten subscriptions, catches carpool overlaps, and pinches every penny right on your own device.
+            </p>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="cta-row">
+              <a href="./app.html" class="btn btn-primary" style="text-decoration:none;">Launch On-Device App (Web / iPhone)</a>
+              <a href="./downloads/AskPennyBot-Local.zip" class="btn btn-secondary" style="text-decoration:none;">Download Mac &amp; PC (.zip)</a>
+            </div>
+            <div class="trust-strip">
+              <span class="pill pill-good">Zero Network Calls</span>
+              <span class="pill pill-good">Works Offline</span>
+              <span class="pill pill-good">AES-256 Vault File</span>
+              <span class="pill pill-good">$0 Forever</span>
+            </div>
           </div>
         </div>
 
-        <div class="bp-grid-3">
-          <article class="card">
-            <div class="bp-step-num">01 / BUDGET &amp; RUNWAY</div>
-            <h2>Cash-Floor Defense &amp; Monday 7:30 AM Check-In</h2>
-            <p class="muted">
-              Set your checking safety floor and weekly spend caps. Both partners can email "Penny, can we afford $300 for ski passes?" anytime and get a concise 4-section budget pacing report every Monday morning.
-            </p>
-          </article>
-
-          <article class="card">
-            <div class="bp-step-num">02 / PENNY-PINCHER DEALS</div>
-            <h2>Kids Clothes Promo Codes &amp; Zombie Leaks</h2>
-            <p class="muted">
-              Audits past orders to catch sneaky shipping fees, delivery markups, and forgotten subscriptions (with 1-click cancel links), while harvesting active 25% to 50% promo codes from your inbox for kids shoes, cleats, and outerwear.
-            </p>
-          </article>
-
-          <article class="card">
-            <div class="bp-step-num">03 / SCHOOL &amp; YOUTH SPORTS</div>
-            <h2>Practice, Game &amp; Dismissal Conflict Radar</h2>
-            <p class="muted">
-              Connects school calendars, TeamSnap, GameChanger, and sports `.ics` feeds in one place, automatically flagging 4:30 PM carpool overlaps and early dismissals before the week begins.
-            </p>
-          </article>
-
-          <article class="card">
-            <div class="bp-step-num">04 / BILLS, UTILITIES &amp; TAXES</div>
-            <h2>Electric, Gas, Water, Waste &amp; Property Taxes</h2>
-            <p class="muted">
-              Extracts utility statements and property tax installments directly from first-party emails and PDFs, flagging abnormal usage spikes and verifying autopay status.
-            </p>
-          </article>
-
-          <article class="card">
-            <div class="bp-step-num">05 / SHARED VAULT &amp; PAPERWORK</div>
-            <h2>Encrypted Family Logins, Policies &amp; IDs</h2>
-            <p class="muted">
-              Stores household portal logins (imported cleanly from Apple Passwords with employer domains excluded), insurance policies, warranties, and renewal dates in AES-256-GCM encrypted storage.
-            </p>
-          </article>
-
-          <article class="card">
-            <div class="bp-step-num">06 / SHOPPING, DATES &amp; TRIPS</div>
-            <h2>Return Windows, Birthdays &amp; Travel Gaps</h2>
-            <p class="muted">
-              Alerts you 5 days before a retail return window closes on gear that did not fit, gives 14-day lead time on birthdays and camp registrations, and catches missing hotel or car legs on family trips.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section id="how-it-works" class="card">
-        <div class="card-head">
-          <div>
-            <h2>How Non-Technical Families Launch Their Own Bot (Under $12/Year)</h2>
-            <p class="muted">Zero new mobile apps for your spouse to install. If you can send an email, you can use Penny.</p>
+        <!-- Live Interactive Bot Card (Click Any Chip) -->
+        <div class="demo-card" aria-label="Interactive Penny preview">
+          <div class="demo-window-bar">
+            <span>penny // 127.0.0.1 local vault</span>
+            <span class="pill pill-good">CSP: connect-src 'none'</span>
           </div>
-        </div>
-        <div class="guardrails-stack">
-          <div class="guard-item">
-            <strong>Step 1: Spin Up a Private Sandbox ($0 when idle)</strong>
-            <span class="muted">Use a personal cloud sandbox (Daytona, Railway, or a home Mac mini) that pauses automatically when idle and keeps your encrypted SQLite vault 100% under your own account.</span>
-          </div>
-          <div class="guard-item">
-            <strong>Step 2: Pick Your Family Domain (~$11/yr) + Free iCloud+ Custom Email</strong>
-            <span class="muted">Grab <code>teamyourlastname.com</code> on Porkbun or Cloudflare. Add it to Apple iCloud+ Custom Email Domain for $0/month and create <code>penny@teamyourlastname.com</code> so both partners can email Penny directly.</span>
-          </div>
-          <div class="guard-item">
-            <strong>Step 3: Paste the AskPennyBot Starter Prompt Below</strong>
-            <span class="muted">Open Antigravity, Claude, or Cursor, paste the prompt below, and answer 5 plain-English questions about your checking safety floor, bills, kids schedules, and favorite stores.</span>
-          </div>
-          <div class="guard-item">
-            <strong>Step 4: Drop Your CSVs, PDFs &amp; Calendar Links</strong>
-            <span class="muted">Drag in a bank/card CSV, an Apple Passwords export, or a youth sports <code>.ics</code> link. Penny encrypts everything, flags immediate savings, and sends your first Monday 7:30 AM household briefing.</span>
+
+          <div class="demo-screen" id="demo-screen" aria-live="polite"></div>
+
+          <div class="chips-wrap" id="demo-chips">
+            <button type="button" class="chip-btn" data-demo="afford" aria-pressed="true">Can we afford $320 ski passes?</button>
+            <button type="button" class="chip-btn" data-demo="leaks" aria-pressed="false">Kill forgotten subscriptions</button>
+            <button type="button" class="chip-btn" data-demo="deals" aria-pressed="false">Kids cleats &amp; clothes deals</button>
+            <button type="button" class="chip-btn" data-demo="schedule" aria-pressed="false">4:30 PM carpool conflict?</button>
           </div>
         </div>
       </section>
 
-      <section id="starter-prompt" class="card">
-        <div class="card-head">
+      <!-- 3 Day-1 Install Options (No DIY Homework) -->
+      <section class="install-grid" aria-label="Day 1 ways to run AskPennyBot">
+        <article class="install-card">
           <div>
-            <h2>1-Click Starter Prompt: Build Your Own AskPennyBot</h2>
-            <p class="muted">Copy and paste this prompt into your AI coding assistant to generate your family's private household bot.</p>
+            <span class="pillar-tag">01 / iPhone, iPad &amp; Browser</span>
+            <h2>Instant Offline App</h2>
+            <p class="muted">
+              Locked by your browser's own security engine (<code>connect-src 'none'</code>) so zero bytes can ever leave your phone. Tap <strong>Share -&gt; Add to Home Screen</strong> on iOS.
+            </p>
           </div>
-          <span class="copy">
-            <button type="button" class="btn btn-primary btn-sm copy-button" command="--copy" commandfor="family-bot-prompt">Copy Starter Prompt</button>
-            <span class="tip" role="status"></span>
-          </span>
-        </div>
-        <pre class="bp-prompt-box" id="family-bot-prompt">Build me a private, self-hosted Family Household Bot ("AskPennyBot") inside an isolated encrypted sandbox with zero reliance on third-party budgeting subscriptions.
+          <a href="./app.html" class="btn btn-primary btn-sm" style="text-decoration:none; text-align:center;">Open On-Device App</a>
+        </article>
 
-First, interview me with 5 plain-English questions to learn:
-1. Our primary checking balance, the hard dollar safety floor we never want to drop below, and our monthly net take-home pay.
-2. Our credit cards, loans, and core home utilities (electric, gas, water, waste, internet, property tax) so we can build a cash-preservation plan and a ranked debt-payoff waterfall.
-3. Both partners' personal email addresses and our family bot email address (for example, penny@teamourfamily.com via Apple iCloud+ Custom Domain IMAP/SMTP).
-4. Our kids' schools, youth sports calendar (.ics) links, and important upcoming family dates or trips.
-5. The top kids clothing, shoe, sports gear, and grocery stores we buy from so Penny can hunt promo codes and audit past spending leaks.
+        <article class="install-card">
+          <div>
+            <span class="pillar-tag">02 / Mac &amp; Windows Desktop</span>
+            <h2>Local 127.0.0.1 Launcher</h2>
+            <p class="muted">
+              Unzip and double-click <code>Start AskPennyBot</code>. Runs strictly on local loopback (<code>127.0.0.1:8480</code>) with an encrypted disk vault in <code>~/.askpennybot</code>.
+            </p>
+          </div>
+          <a href="./downloads/AskPennyBot-Local.zip" class="btn btn-secondary btn-sm" style="text-decoration:none; text-align:center;">Download Local Bundle (.zip)</a>
+        </article>
 
-Then build and deploy a clean, password-protected web dashboard and email-teammate bot covering all 6 household pillars:
-- AES-256-GCM + HKDF-SHA256 encryption at rest for all account numbers, CSVs, PDFs, and credentials (strictly excluding work/employer domains).
-- Cash &amp; Runway defense: "Can We Afford This?" simulator, weekly/monthly spend-cap progress bars, 90-day checking balance forecast, Subscription Kill-List with 1-click cancel links, and a Lump-Sum Debt-Payoff Waterfall calculator.
-- Penny-Pincher Deal Hunter: audits past spending habits (shipping fees, delivery markups, duplicate app subscriptions) and automatically harvests active % off / $ off promo codes from retail emails for kids' clothes, cleats, and household essentials.
-- Whole-Household Operations: utility spike &amp; property tax tracking, school &amp; youth sports calendar conflict detection, open return-window alerts, birthday/registration countdowns, and trip logistics gap checks.
-- Email-First Teammate Bot: answers only verified family senders (SPF/DKIM/DMARC checked), ingests forwarded PDFs/CSVs/.ics attachments, and sends both partners a concise 4-section Monday 7:30 AM Household &amp; Budget Pacing email.</pre>
+        <article class="install-card">
+          <div>
+            <span class="pillar-tag">03 / Email-Teammate Mode</span>
+            <h2>Monday 7:30 AM Couple Bot</h2>
+            <p class="muted">
+              Want both partners to email <code>penny@teamyourfamily.com</code> on your home Mac mini? Grab our 1-click AI builder blueprint below.
+            </p>
+          </div>
+          <a href="#builder-drawer" class="btn btn-secondary btn-sm" id="btn-open-builder" style="text-decoration:none; text-align:center;">Get Email Bot Blueprint</a>
+        </article>
       </section>
 
-      <section id="privacy-architecture" class="card">
-        <div class="card-head">
-          <div>
-            <h2>Zero-Leak Privacy Architecture</h2>
-            <p class="muted">Designed so you never have to trust an ad-funded AI chatbot with your family's money, kids schedules, or passwords.</p>
-          </div>
+      <!-- 6 Compact Whole-HouseholdTiles (1 Crisp Line Each) -->
+      <section class="pillars-grid" aria-label="Six household capabilities">
+        <div class="pillar-tile">
+          <span class="pillar-tag">Cash Runway</span>
+          <strong>Hard Checking Safety Floor</strong>
+          <span>Test any purchase against your cash floor and weekly caps before swiping.</span>
         </div>
-        <div class="simple-list">
-          <div class="simple-item">
-            <strong>1. You Own the Vault &amp; Master Key:</strong> Every balance, bill PDF, and portal password lives inside your own encrypted database with a local 256-bit AES-GCM key (`0600`), never in a shared SaaS database.
-          </div>
-          <div class="simple-item">
-            <strong>2. Automatic Employer &amp; Work Isolation:</strong> Built-in domain filters strip out corporate emails and work logins so personal household operations stay 100% separate from work.
-          </div>
-          <div class="simple-item">
-            <strong>3. Cryptographic Family Email Gate (SPF / DKIM / DMARC):</strong> Your household email bot ignores outsiders and spoofed headers, replying exclusively to verified family members.
-          </div>
-          <div class="simple-item">
-            <strong>4. Outbound Network Egress Guard:</strong> Strict hostname allowlisting prevents forwarded receipts or promo emails from exfiltrating household data.
-          </div>
-          <div class="simple-item">
-            <strong>5. Clean-Room Sharing:</strong> The public AskPennyBot template contains zero hardcoded personal data; every family initializes their own private vault on first sign-in.
-          </div>
+        <div class="pillar-tile">
+          <span class="pillar-tag">Kill-List</span>
+          <strong>1-Click Subscription Cuts</strong>
+          <span>Spots duplicate app bills and zombie trials from any CSV with direct cancel links.</span>
+        </div>
+        <div class="pillar-tile">
+          <span class="pillar-tag">Penny-Pincher</span>
+          <strong>Kids Clothes &amp; Gear Deals</strong>
+          <span>Catches $35 shipping traps and surfaces 30-50% promo codes on shoes and outerwear.</span>
+        </div>
+        <div class="pillar-tile">
+          <span class="pillar-tag">Family Radar</span>
+          <strong>School &amp; Sports Overlaps</strong>
+          <span>Drop TeamSnap, GameChanger, or school .ics files to flag pickup collisions early.</span>
+        </div>
+        <div class="pillar-tile">
+          <span class="pillar-tag">Home Ops</span>
+          <strong>Utilities &amp; Property Taxes</strong>
+          <span>Tracks electric, gas, water, waste, and semi-annual tax installments in one place.</span>
+        </div>
+        <div class="pillar-tile">
+          <span class="pillar-tag">Zero Cloud</span>
+          <strong>Encrypted .pennyvault Files</strong>
+          <span>Save and unlock your family vault with AES-256-GCM in iCloud Drive or local disk.</span>
         </div>
       </section>
 
-      <footer class="bp-footer">
-        AskPennyBot (askpenny.bot) - Own your household bot, calm the family chaos, and pinch every penny going into the New Year.
+      <!-- Collapsible Power-User AI Builder Prompt (Zero Wall of Text!) -->
+      <details class="card details-card" id="builder-drawer">
+        <summary class="details-summary">Optional for Builders: 1-Click Prompt to Add a Local Monday 7:30 AM Email Daemon</summary>
+        <div class="details-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="muted">Paste into Claude Code, Cursor, or Antigravity on your home Mac to wire Apple Mail / iCloud+ Custom Domain replies on <code>127.0.0.1</code>.</span>
+            <span class="copy">
+              <button type="button" class="btn btn-primary btn-sm copy-button" command="--copy" commandfor="builder-prompt">Copy Prompt</button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre class="prompt-pre" id="builder-prompt">Build a local-only Family Household Bot running strictly on 127.0.0.1 (zero public web ports) with AES-256-GCM encrypted SQLite storage. Interview me with 5 short questions (checking balance &amp; safety floor, monthly net pay &amp; loans, partner emails + custom domain alias via iCloud+ IMAP/SMTP, kids sports .ics feeds, and favorite kids clothing/grocery stores), then wire a local dashboard, CSV/.ics drag-and-drop, promo-code deal harvester, and a Monday 7:30 AM couple pacing email.</pre>
+        </div>
+      </details>
+
+      <footer class="site-foot">
+        <span>AskPenny.bot - Built so families never have to hand their finances or kids' schedules to an ad cloud.</span>
+        <a href="./downloads/AskPennyBot-Local.zip" style="color:var(--teal);">Download Auditable Local Source (.zip)</a>
       </footer>
     </main>
 
     <script type="module">
+      const DEMOS = {
+        afford: {
+          q: 'Can we afford $320 for weekend ski passes?',
+          badge: 'FITS GUARDRAILS',
+          badgeCls: 'pill-good',
+          headline: 'Yes - keeps $12,480 above your $12,000 safety floor.',
+          lines: [
+            'Discretionary cap after purchase: $485 / $600 (81%)',
+            'Tip: Buy lift eGift cards at warehouse club first to pinch $48 (15%).',
+          ],
+        },
+        leaks: {
+          q: 'Scan our Apple Card & checking CSV for forgotten subscriptions.',
+          badge: '$242.91/MO FOUND',
+          badgeCls: 'pill-urgent',
+          headline: '4 recurring leaks ($2,915/yr) ready to cut in 1 click:',
+          lines: [
+            '5x Apple App Store trials ($114.95/mo) + Hulu Live ($89.99/mo)',
+            'Prime Video Add-Ons ($27.98/mo) + Uber One ($9.99/mo)',
+          ],
+        },
+        deals: {
+          q: 'Boys outgrew soccer cleats and rain shells. Best way to pinch?',
+          badge: 'SAVE ~42%',
+          badgeCls: 'pill-good',
+          headline: '3 active plays before paying full retail:',
+          lines: [
+            '27% off cleats promo code + skip $35 overseas sneaker shipping fees',
+            'Trade in outgrown Patagonia/REI shells for $35-$50 instant credit',
+          ],
+        },
+        schedule: {
+          q: 'Any school or sports conflicts next week?',
+          badge: '1 OVERLAP WED',
+          badgeCls: 'pill-attention',
+          headline: 'Wednesday 4:30 PM - 6:00 PM needs split pickup:',
+          lines: [
+            '4:30 PM U11 Soccer Practice (Westlake Field 2)',
+            '5:00 PM Elementary Winter Concert (School Auditorium)',
+          ],
+        },
+      };
+
+      const screenEl = document.getElementById('demo-screen');
+      function showDemo(key) {
+        const d = DEMOS[key] || DEMOS.afford;
+        screenEl.innerHTML = `
+          <div class="demo-q">${d.q}</div>
+          <div class="demo-a">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong>${d.headline}</strong>
+              <span class="pill ${d.badgeCls}">${d.badge}</span>
+            </div>
+            <div class="conn-sub">- ${d.lines[0]}</div>
+            <div class="conn-sub">- ${d.lines[1]}</div>
+          </div>
+        `;
+      }
+      showDemo('afford');
+
+      for (const chip of document.querySelectorAll('#demo-chips .chip-btn')) {
+        chip.addEventListener('click', () => {
+          for (const c of document.querySelectorAll('#demo-chips .chip-btn')) {
+            c.setAttribute('aria-pressed', String(c === chip));
+          }
+          showDemo(chip.getAttribute('data-demo'));
+        });
+      }
+
+      document.getElementById('btn-open-builder').addEventListener('click', () => {
+        document.getElementById('builder-drawer').open = true;
+      });
+
       const timers = new WeakMap();
       let lastMsg = '';
-      function fallbackCopy(text) {
-        const prev = document.activeElement;
-        const ta = Object.assign(document.createElement('textarea'), { value: text });
-        ta.setAttribute('readonly', '');
-        ta.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
-        document.body.append(ta);
-        ta.select();
-        try { return document.execCommand('copy'); }
-        finally { ta.remove(); prev?.focus({ preventScroll: true }); }
-      }
-      function report(btn, ok) {
+      async function doCopy(btn, target) {
+        const text = target?.innerText?.trim();
+        if (!text) return;
         const tip = btn.nextElementSibling;
         clearTimeout(timers.get(btn));
         btn.removeAttribute('data-copied');
-        btn.removeAttribute('data-failed');
+        let ok = true;
+        try { await navigator.clipboard.writeText(text); } catch { ok = false; }
         let msg = ok ? 'Copied' : 'Copy failed';
         if (msg === lastMsg) msg += '\u00A0';
         lastMsg = msg;
-        if (tip) tip.textContent = '';
-        void btn.offsetWidth;
         btn.setAttribute(ok ? 'data-copied' : 'data-failed', '');
-        if (tip) requestAnimationFrame(() => { tip.textContent = msg; });
+        if (tip) tip.textContent = msg;
         timers.set(btn, setTimeout(() => {
           btn.removeAttribute('data-copied');
           btn.removeAttribute('data-failed');
           if (tip) tip.textContent = '';
         }, 2000));
       }
-      async function doCopy(btn, target) {
-        const text = target?.innerText?.trim();
-        if (!text) return;
-        try { await navigator.clipboard.writeText(text); report(btn, true); }
-        catch { report(btn, fallbackCopy(text)); }
-      }
-      if ('CommandEvent' in window) {
-        document.addEventListener('command', (e) => {
-          if (e.command?.startsWith('--copy')) doCopy(e.source, e.target);
-        }, true);
-      } else {
-        document.addEventListener('click', (e) => {
-          const btn = e.target.closest('button[command^="--copy"]');
-          if (!btn) return;
-          doCopy(btn, document.getElementById(btn.getAttribute('commandfor')));
-        });
-      }
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[command^="--copy"]');
+        if (btn) doCopy(btn, document.getElementById(btn.getAttribute('commandfor')));
+      });
     </script>
   </body>
 </html>

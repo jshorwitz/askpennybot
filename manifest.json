@@ -1,0 +1,9 @@
+{
+  "name": "AskPennyBot Private Family Vault",
+  "short_name": "AskPenny",
+  "description": "100% on-device private family budget, subscription kill-list, and household schedule bot.",
+  "start_url": "./app.html",
+  "display": "standalone",
+  "background_color": "#f6f7f4",
+  "theme_color": "#2e7f86"
+}
