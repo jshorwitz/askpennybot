@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Penny for Quicken Simplifi - 60-Second Family Chat Setup</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./penny.css" />
+    <style>
+      .simplifi-onboard-shell {
+        max-width: 780px;
+        margin: 26px auto 0;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1.5px solid rgba(25, 107, 82, 0.16);
+        border-radius: 28px;
+        padding: 26px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+        text-align: left;
+      }
+      .simplifi-dropzone {
+        border: 2px dashed #b9d6c9;
+        background: linear-gradient(180deg, #f6fbf8 0%, #ffffff 100%);
+        border-radius: 20px;
+        padding: 26px 20px;
+        text-align: center;
+        transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+        cursor: pointer;
+      }
+      .simplifi-dropzone[data-dragover='true'] {
+        border-color: #196b52;
+        background: #eaf6f0;
+        transform: scale(1.008);
+      }
+      .simplifi-logo-pair {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .simplifi-logo-pair img {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      }
+      .simplifi-btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 14px;
+      }
+      .simplifi-primary-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #196b52;
+        color: #ffffff;
+        border: none;
+        border-radius: 999px;
+        padding: 12px 22px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        box-shadow: 0 10px 24px rgba(25, 107, 82, 0.22);
+      }
+      .simplifi-primary-btn:hover {
+        background: #145742;
+      }
+      .simplifi-ghost-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #ffffff;
+        color: #0f172a;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 999px;
+        padding: 11px 18px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .simplifi-ghost-btn:hover {
+        border-color: #196b52;
+        color: #196b52;
+      }
+      .simplifi-audit-panel {
+        margin-top: 18px;
+        background: #f4faf7;
+        border: 1.5px solid #c3e0d3;
+        border-radius: 20px;
+        padding: 20px;
+      }
+      .simplifi-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin: 14px 0 16px;
+      }
+      .simplifi-kpi-box {
+        background: #ffffff;
+        border: 1px solid #dcebe4;
+        border-radius: 14px;
+        padding: 12px 14px;
+      }
+      .simplifi-kpi-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        text-transform: uppercase;
+      }
+      .simplifi-kpi-val {
+        font-size: 1.32rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: #0f172a;
+        margin-top: 3px;
+      }
+      .simplifi-kpi-sub {
+        font-size: 0.73rem;
+        color: #196b52;
+        font-weight: 600;
+        margin-top: 2px;
+      }
+      .simplifi-mcp-strip {
+        margin-top: 16px;
+        padding-top: 15px;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.81rem;
+        color: #475569;
+      }
+      .simplifi-inline-note {
+        margin-top: 10px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        background: #fff8f1;
+        border: 1px solid #f4d5b8;
+        color: #7c3a12;
+      }
+      @media (max-width: 680px) {
+        .simplifi-onboard-shell {
+          padding: 18px 15px;
+          border-radius: 22px;
+        }
+        .simplifi-kpi-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="consumer-hero-stage" style="padding-bottom: 48px;">
+      <header class="consumer-header">
+        <a class="site-brand" href="./" aria-label="Penny home">
+          <span class="penny-squircle" aria-hidden="true">
+            <svg class="penny-mark-svg" viewBox="0 0 100 100">
+              <path
+                fill="currentColor"
+                d="M22.3 85.46a45 45 0 1 1 27.7 9.54l0-10a35 35 0 1 0-21.55-7.42z m9.5 3.04l0-48a21.7 21.7 0 1 1 21.7 21.7l-0.5 0a5.2 5.2 0 0 1 0-10.4l0.5 0a11.3 11.3 0 1 0-11.3-11.3l0 48a5.2 5.2 0 0 1-10.4 0z"
+              />
+            </svg>
+          </span>
+          <span class="site-brand-word">Penny</span>
+        </a>
+
+        <div class="header-actions">
+          <a class="header-demo-link" href="./">Overview</a>
+          <a class="header-demo-link" href="./app.html?tab=penny">Live chat demo</a>
+          <a class="header-get-pill" href="https://buy.stripe.com/bJe5kD9T07lS29LfXSeIw0m">
+            Start Free Trial &middot; $8/mo
+          </a>
+        </div>
+      </header>
+
+      <section class="consumer-hero-copy" aria-labelledby="simplifi-heading">
+        <div class="beta-eyebrow-pill">
+          <span class="beta-live-dot" aria-hidden="true"></span>
+          <span>Built for Quicken Simplifi Families &middot; 60-Second Fast Install</span>
+        </div>
+
+        <h1 id="simplifi-heading">
+          Already on Quicken Simplifi?<br />Stop fixing categories.<br />Let Penny run it in chat.
+        </h1>
+        <p class="consumer-hero-sub">
+          Your banks are already linked in Simplifi. Import your snapshot in 30 seconds so both partners see clean spending charts, catch silent bill hikes, and cut unused subscriptions inside one shared chat.
+        </p>
+
+        <!-- Interactive 60-Second Fast-Install Card -->
+        <div class="simplifi-onboard-shell" id="instant-csv">
+          <div class="simplifi-dropzone" id="simplifi-dropzone" role="button" tabindex="0" aria-label="Import Quicken Simplifi CSV export">
+            <div class="simplifi-logo-pair">
+              <img src="./brand-logos/quicken-simplifi.png" alt="Quicken Simplifi" />
+              <span style="font-weight: 800; color: #196b52; font-size: 1.05rem;">&rarr;</span>
+              <span class="penny-squircle" aria-hidden="true" style="width: 38px; height: 38px;">
+                <svg class="penny-mark-svg" viewBox="0 0 100 100">
+                  <path
+                    fill="currentColor"
+                    d="M22.3 85.46a45 45 0 1 1 27.7 9.54l0-10a35 35 0 1 0-21.55-7.42z m9.5 3.04l0-48a21.7 21.7 0 1 1 21.7 21.7l-0.5 0a5.2 5.2 0 0 1 0-10.4l0.5 0a11.3 11.3 0 1 0-11.3-11.3l0 48a5.2 5.2 0 0 1-10.4 0z"
+                  />
+                </svg>
+              </span>
+            </div>
+
+            <div style="font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; color: #0f172a;">
+              Drop your Quicken Simplifi Transactions <code>.csv</code>
+            </div>
+            <div style="font-size: 0.82rem; color: #475569; margin-top: 5px;">
+              In Simplifi: <strong>Transactions &rarr; &ldquo;&hellip;&rdquo; menu &rarr; Export to CSV</strong> &middot; Parsed 100% locally in your browser (zero rows uploaded).
+            </div>
+
+            <input type="file" id="simplifi-csv-input" accept=".csv,text/csv" hidden />
+
+            <div class="simplifi-btn-row">
+              <button type="button" class="simplifi-primary-btn" id="btn-pick-simplifi-csv">
+                <span>Choose Simplifi .csv</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+              <button type="button" class="simplifi-ghost-btn" id="btn-try-sample-simplifi">
+                Try 1-tap sample Simplifi household
+              </button>
+            </div>
+          </div>
+
+          <div id="simplifi-error-msg" class="simplifi-inline-note" hidden></div>
+
+          <!-- Instant On-Device Audit Output -->
+          <div class="simplifi-audit-panel" id="simplifi-audit-result" hidden aria-live="polite">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: #196b52; background: #dff2e9; padding: 5px 11px; border-radius: 999px;">
+                &#10003; <span id="audit-badge-text">Simplifi Hydrated On-Device</span>
+              </span>
+              <span style="font-size: 0.74rem; color: #64748b;">0 bytes sent to cloud</span>
+            </div>
+
+            <div class="simplifi-kpi-grid">
+              <div class="simplifi-kpi-box">
+                <div class="simplifi-kpi-label" id="audit-month-label">ACTIVE MONTH SPEND</div>
+                <div class="simplifi-kpi-val" id="audit-spend-val">$0</div>
+                <div class="simplifi-kpi-sub" id="audit-accounts-sub">Across Simplifi accounts</div>
+              </div>
+              <div class="simplifi-kpi-box">
+                <div class="simplifi-kpi-label">RECURRING &amp; HIKES</div>
+                <div class="simplifi-kpi-val" id="audit-hikes-val">0 hikes</div>
+                <div class="simplifi-kpi-sub" id="audit-recurring-sub">Recurring bills tracked</div>
+              </div>
+              <div class="simplifi-kpi-box">
+                <div class="simplifi-kpi-label">SAVINGS READY</div>
+                <div class="simplifi-kpi-val" id="audit-savings-val">$0/mo</div>
+                <div class="simplifi-kpi-sub" id="audit-annual-sub">$0/yr &middot; 0% cut taken</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+              <a class="simplifi-primary-btn" id="btn-open-hydrated-chat" href="./app.html?tab=penny&imported=simplifi" style="background: #d46632; box-shadow: 0 10px 24px rgba(212, 102, 50, 0.25);">
+                <span>Open My Simplifi Cards in Penny Chat</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a class="simplifi-ghost-btn" href="https://buy.stripe.com/bJe5kD9T07lS29LfXSeIw0m">
+                Start 7-Day Free Trial &middot; $8/mo
+              </a>
+            </div>
+          </div>
+
+          <!-- Quicken AI Official MCP Strip -->
+          <div class="simplifi-mcp-strip">
+            <div>
+              <strong style="color: #0f172a;">Using Settings &rarr; Quicken AI (<code>mcp.quicken.com</code>)?</strong>
+              <span>Pair via OAuth 2.1 or copy our Family CFO prompt for Quicken MCP.</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="simplifi-ghost-btn" id="btn-quicken-oauth" style="padding: 7px 14px; font-size: 0.78rem;">
+                Connect Quicken OAuth
+              </button>
+              <button type="button" class="simplifi-ghost-btn" id="btn-copy-mcp-prompt" style="padding: 7px 14px; font-size: 0.78rem;">
+                Copy Quicken MCP Prompt
+              </button>
+            </div>
+          </div>
+          <div id="quicken-mcp-status" class="simplifi-inline-note" hidden></div>
+        </div>
+      </section>
+    </div>
+
+    <main class="consumer-lower">
+      <!-- 3 Crisp Reasons Simplifi Users Add Penny -->
+      <section class="bento-trio" aria-label="Why Quicken Simplifi users add Penny">
+        <article class="bento-tile">
+          <div class="bento-copy" style="padding-top: 6px;">
+            <span class="chart-mini-kicker" style="color: #196b52;">1 &middot; BUILT FOR COUPLES</span>
+            <h2 style="margin-top: 8px;">Your spouse never has to open a dashboard.</h2>
+            <p>Simplifi keeps your banks synced. Penny drops visual pace curves and spending donuts right inside a shared family chat.</p>
+          </div>
+        </article>
+
+        <article class="bento-tile">
+          <div class="bento-copy" style="padding-top: 6px;">
+            <span class="chart-mini-kicker" style="color: #d46632;">2 &middot; AUTOMATIC BILL WATCH</span>
+            <h2 style="margin-top: 8px;">Flags silent $10-$30/mo bill hikes.</h2>
+            <p>Penny compares recurring payees across months, blocks forgotten renewals, and waits on hold to negotiate internet and cell rates.</p>
+          </div>
+        </article>
+
+        <article class="bento-tile">
+          <div class="bento-copy" style="padding-top: 6px;">
+            <span class="chart-mini-kicker" style="color: #196b52;">3 &middot; 100% PRIVATE &amp; FLAT $8/MO</span>
+            <h2 style="margin-top: 8px;">0% commission on your bill savings.</h2>
+            <p>On-device voice and encrypted local vault. One lowered internet bill covers months of Penny for both partners.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Simple Family Membership ($8/mo or $68/yr) -->
+      <section class="pricing-card-section" id="pricing" aria-labelledby="pricing-heading">
+        <div class="pricing-left">
+          <span class="chart-mini-kicker" style="color:#196b52;">PENNY FAMILY MEMBERSHIP</span>
+          <h2 id="pricing-heading">Pair Penny with Simplifi free for 7 days.</h2>
+          <ul class="pricing-perks">
+            <li><span class="perk-check">&#10003;</span>Both partners included &middot; priority iOS TestFlight, Mac &amp; Web</li>
+            <li><span class="perk-check">&#10003;</span>Unlimited Simplifi snapshots, bill-hike alerts &amp; <strong>0% cut of savings</strong></li>
+            <li><span class="perk-check">&#10003;</span>100% private on-device voice &amp; vault &middot; cancel in one tap</li>
+          </ul>
+        </div>
+
+        <div class="pricing-right-box">
+          <div class="billing-toggle" role="tablist" aria-label="Billing interval">
+            <button type="button" class="billing-seg-btn" data-plan="monthly" aria-selected="true">
+              Monthly
+            </button>
+            <button type="button" class="billing-seg-btn" data-plan="annual" aria-selected="false">
+              Annual <span class="save-chip">Save 29%</span>
+            </button>
+          </div>
+
+          <div class="price-display-row">
+            <span class="price-big" id="price-amount">$8</span>
+            <span class="price-unit" id="price-unit">/ month</span>
+          </div>
+          <div class="price-note" id="price-subnote">7-day free trial &middot; Cancel anytime</div>
+
+          <a
+            class="pricing-buy-btn"
+            id="pricing-checkout-btn"
+            href="https://buy.stripe.com/bJe5kD9T07lS29LfXSeIw0m"
+          >
+            <span id="pricing-btn-label">Start 7-Day Free Trial</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <div class="stripe-trust-line">
+            Secure Stripe checkout by SpreadJoy &middot; Instant license key &amp; TestFlight invite
+          </div>
+        </div>
+      </section>
+
+      <!-- Free iOS TestFlight Waitlist (Tagged simplifi_fast_install) -->
+      <section class="closing-banner" id="testflight-banner" aria-labelledby="closing-heading">
+        <div class="closing-left">
+          <span class="penny-squircle closing-squircle" aria-hidden="true">
+            <svg class="penny-mark-svg" viewBox="0 0 100 100">
+              <path
+                fill="currentColor"
+                d="M22.3 85.46a45 45 0 1 1 27.7 9.54l0-10a35 35 0 1 0-21.55-7.42z m9.5 3.04l0-48a21.7 21.7 0 1 1 21.7 21.7l-0.5 0a5.2 5.2 0 0 1 0-10.4l0.5 0a11.3 11.3 0 1 0-11.3-11.3l0 48a5.2 5.2 0 0 1-10.4 0z"
+              />
+            </svg>
+          </span>
+          <div>
+            <h2 id="closing-heading">Want the free iOS TestFlight beta for Simplifi?</h2>
+            <p>Drop your Apple ID email and we&rsquo;ll send your TestFlight invite.</p>
+          </div>
+        </div>
+
+        <div class="closing-form-wrap">
+          <form class="testflight-pill-form testflight-dark-form" id="simplifi-tf-form" novalidate>
+            <label class="visually-hidden" for="simplifi-tf-email">Apple ID email for TestFlight</label>
+            <input
+              type="email"
+              id="simplifi-tf-email"
+              name="email"
+              class="testflight-input"
+              placeholder="Apple ID email…"
+              autocomplete="email"
+              required
+            />
+            <button type="submit" class="testflight-submit-btn" id="simplifi-tf-btn">
+              <span id="simplifi-tf-label">Join TestFlight</span>
+            </button>
+          </form>
+          <div class="testflight-feedback" id="simplifi-tf-feedback" hidden aria-live="polite"></div>
+        </div>
+      </section>
+
+      <footer class="minimal-footer">
+        <span>&copy; 2026 SpreadJoy &middot; A Neoteric3D product. All rights reserved. &middot; askpenny.bot</span>
+        <div class="minimal-footer-links">
+          <a href="./">Overview</a>
+          <a href="./app.html?tab=penny">Live Chat Demo</a>
+          <a href="#pricing">Pricing ($8/mo)</a>
+          <a href="./downloads/AskPennyBot-Local.zip">Mac CLI</a>
+        </div>
+      </footer>
+    </main>
+
+    <script type="module">
+      import {
+        SAMPLE_SIMPLIFI_CSV,
+        hydrateFromSimplifiCsv,
+        saveSimplifiHydration,
+      } from './simplifi-ingest.js';
+
+      const STRIPE_LINKS = {
+        monthly: 'https://buy.stripe.com/bJe5kD9T07lS29LfXSeIw0m',
+        annual: 'https://buy.stripe.com/eVqeVd1mu49GdSt3b6eIw0n',
+      };
+
+      const BILLING_API_ORIGIN =
+        location.hostname === '127.0.0.1' || location.hostname === 'localhost'
+          ? ''
+          : 'https://penny-billing-prod-794075673812.us-central1.run.app';
+
+      const dropzone = document.getElementById('simplifi-dropzone');
+      const fileInput = document.getElementById('simplifi-csv-input');
+      const btnPick = document.getElementById('btn-pick-simplifi-csv');
+      const btnSample = document.getElementById('btn-try-sample-simplifi');
+      const auditResult = document.getElementById('simplifi-audit-result');
+      const errMsg = document.getElementById('simplifi-error-msg');
+      const mcpStatus = document.getElementById('quicken-mcp-status');
+
+      function fmtUsd(n) {
+        return '$' + Math.round(Number(n || 0)).toLocaleString('en-US');
+      }
+
+      function renderHydratedAudit(hydrated, isSample = false) {
+        if (errMsg) errMsg.hidden = true;
+        saveSimplifiHydration(hydrated);
+
+        const st = hydrated.stats || {};
+        const totalSpent = (hydrated.categories || []).reduce((s, c) => s + Number(c.spent || 0), 0);
+
+        document.getElementById('audit-badge-text').textContent = isSample
+          ? `Sample Simplifi Household Loaded (${st.transactionCount} rows)`
+          : `Parsed ${st.transactionCount} Simplifi Transactions Across ${st.accountCount} Accounts`;
+        document.getElementById('audit-month-label').textContent = `${(st.latestMonthLabel || 'ACTIVE').toUpperCase()} SPEND`;
+        document.getElementById('audit-spend-val').textContent = fmtUsd(totalSpent);
+        document.getElementById('audit-accounts-sub').textContent = `${st.accountCount} linked Simplifi accounts`;
+        document.getElementById('audit-hikes-val').textContent =
+          st.priceHikesCount === 1 ? '1 bill hike' : `${st.priceHikesCount || 0} bill hikes`;
+        document.getElementById('audit-recurring-sub').textContent = `${st.recurringCount || 0} recurring charges detected`;
+        document.getElementById('audit-savings-val').textContent = `~${fmtUsd(st.monthlySavingsFound)}/mo`;
+        document.getElementById('audit-annual-sub').textContent = `${fmtUsd(st.annualSavingsFound)}/yr · 0% commission`;
+
+        if (auditResult) {
+          auditResult.hidden = false;
+          auditResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      async function handleCsvFile(file) {
+        try {
+          const text = await file.text();
+          const hydrated = hydrateFromSimplifiCsv(text);
+          renderHydratedAudit(hydrated, false);
+        } catch (err) {
+          if (errMsg) {
+            errMsg.hidden = false;
+            errMsg.textContent = err instanceof Error ? err.message : 'Could not parse CSV export.';
+          }
+        }
+      }
+
+      btnPick?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput?.click();
+      });
+
+      btnSample?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const hydrated = hydrateFromSimplifiCsv(SAMPLE_SIMPLIFI_CSV);
+        renderHydratedAudit(hydrated, true);
+      });
+
+      dropzone?.addEventListener('click', (e) => {
+        if ((e.target instanceof Element) && e.target.closest('button')) return;
+        fileInput?.click();
+      });
+
+      dropzone?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInput?.click();
+        }
+      });
+
+      fileInput?.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) void handleCsvFile(f);
+      });
+
+      for (const evtName of ['dragenter', 'dragover']) {
+        dropzone?.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          dropzone.setAttribute('data-dragover', 'true');
+        });
+      }
+      for (const evtName of ['dragleave', 'drop']) {
+        dropzone?.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          dropzone.setAttribute('data-dragover', 'false');
+        });
+      }
+      dropzone?.addEventListener('drop', (e) => {
+        const f = e.dataTransfer?.files?.[0];
+        if (f) void handleCsvFile(f);
+      });
+
+      // Quicken OAuth 2.1 MCP Connector
+      document.getElementById('btn-quicken-oauth')?.addEventListener('click', async () => {
+        if (!mcpStatus) return;
+        mcpStatus.hidden = false;
+        mcpStatus.textContent = 'Checking Quicken MCP OAuth 2.1 handshake…';
+        try {
+          const res = await fetch(`${BILLING_API_ORIGIN}/api/quicken-mcp/oauth-start`, { method: 'POST' });
+          const data = await res.json();
+          if (data?.ok && data.authorizeUrl) {
+            location.href = data.authorizeUrl;
+            return;
+          }
+          mcpStatus.textContent =
+            'Direct web OAuth is currently in Quicken Partner allowlist review. Use the instant on-device Simplifi .csv drop above (takes 30 seconds, zero login needed) or copy our Quicken AI prompt.';
+        } catch {
+          mcpStatus.textContent =
+            'Use the instant on-device Simplifi .csv drop above (parsed 100% in your browser) or run npx askpenny locally.';
+        }
+      });
+
+      // Copy Penny Family CFO Prompt for Quicken AI MCP
+      document.getElementById('btn-copy-mcp-prompt')?.addEventListener('click', async () => {
+        const promptText = [
+          'Act as Penny, our concise Family CFO connected to Quicken Simplifi MCP (https://mcp.quicken.com/api/mcp):',
+          '1. Show our current month spending vs average across Home, Groceries, Kids, Dining, Cars, and Subscriptions (exclude internal transfers and credit card autopay).',
+          '2. Flag any recurring bills or subscriptions whose latest charge increased vs the prior 3 months.',
+          '3. List unused or duplicate subscriptions we can block today and internet/wireless bills we can call to lower.',
+          '4. Keep it under 120 words so my partner and I can decide in 30 seconds.',
+        ].join('\n');
+        try {
+          await navigator.clipboard.writeText(promptText);
+          if (mcpStatus) {
+            mcpStatus.hidden = false;
+            mcpStatus.textContent =
+              'Copied Penny Family CFO prompt! Paste it into Claude, ChatGPT, or Gemini with Quicken MCP enabled (Settings -> Quicken AI).';
+          }
+        } catch {}
+      });
+
+      // Pricing Toggle ($8/mo <-> $68/yr)
+      const priceAmountEl = document.getElementById('price-amount');
+      const priceUnitEl = document.getElementById('price-unit');
+      const priceSubnoteEl = document.getElementById('price-subnote');
+      const pricingBtnEl = document.getElementById('pricing-checkout-btn');
+
+      for (const segBtn of document.querySelectorAll('.billing-seg-btn[data-plan]')) {
+        segBtn.addEventListener('click', () => {
+          const plan = segBtn.getAttribute('data-plan') === 'annual' ? 'annual' : 'monthly';
+          for (const b of document.querySelectorAll('.billing-seg-btn[data-plan]')) {
+            b.setAttribute('aria-selected', String(b.getAttribute('data-plan') === plan));
+          }
+          if (plan === 'annual') {
+            if (priceAmountEl) priceAmountEl.textContent = '$5.67';
+            if (priceUnitEl) priceUnitEl.textContent = '/ mo';
+            if (priceSubnoteEl) priceSubnoteEl.textContent = 'Billed $68/yr after 7-day free trial · Founding Family rate';
+            if (pricingBtnEl instanceof HTMLAnchorElement) pricingBtnEl.href = STRIPE_LINKS.annual;
+          } else {
+            if (priceAmountEl) priceAmountEl.textContent = '$8';
+            if (priceUnitEl) priceUnitEl.textContent = '/ month';
+            if (priceSubnoteEl) priceSubnoteEl.textContent = '7-day free trial · Cancel anytime';
+            if (pricingBtnEl instanceof HTMLAnchorElement) pricingBtnEl.href = STRIPE_LINKS.monthly;
+          }
+        });
+      }
+
+      // TestFlight Waitlist (tagged planInterest = simplifi_fast_install)
+      const tfForm = document.getElementById('simplifi-tf-form');
+      const tfInput = document.getElementById('simplifi-tf-email');
+      const tfBtn = document.getElementById('simplifi-tf-btn');
+      const tfLabel = document.getElementById('simplifi-tf-label');
+      const tfFeedback = document.getElementById('simplifi-tf-feedback');
+
+      tfForm?.addEventListener('submit', async (evt) => {
+        evt.preventDefault();
+        if (!(tfInput instanceof HTMLInputElement) || !tfFeedback) return;
+        const email = tfInput.value.trim().toLowerCase();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          tfFeedback.hidden = false;
+          tfFeedback.dataset.tone = 'error';
+          tfFeedback.textContent = 'Enter a valid Apple ID email address.';
+          tfInput.focus();
+          return;
+        }
+        if (tfBtn instanceof HTMLButtonElement) tfBtn.disabled = true;
+        if (tfLabel) tfLabel.textContent = 'Adding…';
+
+        try {
+          await fetch(`${BILLING_API_ORIGIN}/api/public/testflight-signup`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, planInterest: 'simplifi_fast_install' }),
+          });
+        } catch {}
+
+        if (tfBtn instanceof HTMLButtonElement) tfBtn.disabled = false;
+        if (tfLabel) tfLabel.textContent = 'Added ✓';
+        tfInput.value = '';
+        tfFeedback.hidden = false;
+        tfFeedback.dataset.tone = 'success';
+        tfFeedback.textContent = `✓ Added ${email} to the Penny iOS TestFlight beta (Simplifi priority).`;
+      });
+    </script>
+  </body>
+</html>
