@@ -264,6 +264,14 @@ function fmt(n) {
   return '$' + Math.round(Number(n || 0)).toLocaleString('en-US');
 }
 
+function getTopNegotiableBill() {
+  return state.bills.find((b) => b.id === 'b_xfinity' || Boolean(b.negotiable));
+}
+
+function getTopCancelableBill() {
+  return state.bills.find((b) => b.id === 'b_hulu' || (!b.negotiable && b.watchlist && b.id !== 'b_xfinity'));
+}
+
 function computeSummary() {
   const mult = state.budgetPeriod === 'quarterly' ? 3 : 1;
   const totalSpent = state.categories.reduce((s, c) => s + c.spent * mult, 0);
@@ -278,7 +286,11 @@ function computeSummary() {
   const paidPct = Math.round((paidSoFar / Math.max(1, paidSoFar + leftToPay)) * 100);
   const watchlistOpen = state.bills.filter((b) => b.watchlist && !b.blocked && !b.calledCancel && !b.negotiated);
   const potentialSavings = watchlistOpen.reduce(
-    (s, b) => s + (b.id === 'b_xfinity' ? b.amount - (b.negotiatedTarget || 55) : b.amount),
+    (s, b) =>
+      s +
+      (b.id === 'b_xfinity' || b.negotiable
+        ? Math.max(10, b.amount - (b.negotiatedTarget || Math.max(25, b.amount - 25)))
+        : b.amount),
     0
   );
 
@@ -414,8 +426,9 @@ function renderConnectScreen() {
 
 function renderHomeScreen() {
   const s = computeSummary();
-  const hulu = state.bills.find((b) => b.id === 'b_hulu');
-  const xfin = state.bills.find((b) => b.id === 'b_xfinity');
+  const topSub = getTopCancelableBill();
+  const topNeg = getTopNegotiableBill();
+  const negDrop = topNeg ? Math.max(10, Math.round(topNeg.amount - (topNeg.negotiatedTarget || Math.max(25, topNeg.amount - 25)))) : 30;
   const unreviewed = state.quickReview.filter((q) => !q.reviewed);
   const cushionPct = Math.min(100, Math.round((state.checking / Math.max(1, state.targetPool)) * 100));
 
@@ -441,10 +454,12 @@ function renderHomeScreen() {
         <span class="ios-pill ios-pill-green">&bull; Ready to talk</span>
       </div>
       <div style="font-size:0.83rem; line-height:1.4; margin-bottom:9px;">
-        You're ${fmt(Math.abs(s.underPace))} ${s.underPace >= 0 ? 'under' : 'over'} December pace. ${
-          xfin && !xfin.negotiated
-            ? 'Want me to call Xfinity to lower your $85 bill or block unused Hulu?'
-            : 'Xfinity rate lowered (-$30/mo). Ask or tell Penny to update anything.'
+        You're ${fmt(Math.abs(s.underPace))} ${s.underPace >= 0 ? 'under' : 'over'} monthly pace. ${
+          topNeg && !topNeg.negotiated
+            ? `Want me to call ${esc(topNeg.name)} to lower your $${topNeg.amount.toFixed(0)} bill${topSub ? ` or block ${esc(topSub.name)}` : ''}?`
+            : topNeg
+              ? `${esc(topNeg.name)} rate lowered (-$${negDrop}/mo). Ask or tell Penny to update anything.`
+              : 'Ask or tell Penny to lower a bill or update any budget.'
         }
       </div>
       <form id="home-quick-ask" class="ios-voice-input">
@@ -460,16 +475,16 @@ function renderHomeScreen() {
       </form>
       <div class="ios-action-chips">
         ${
-          xfin
-            ? `<button type="button" class="ios-chip-btn" data-action="open-call-approval" data-bill="b_xfinity" data-mode="negotiate_rate">
-                ${xfin.negotiated ? '&#10003; Xfinity -$30/mo' : 'Call Xfinity (-$30/mo)'}
+          topNeg
+            ? `<button type="button" class="ios-chip-btn" data-action="open-call-approval" data-bill="${topNeg.id}" data-mode="negotiate_rate">
+                ${topNeg.negotiated ? `&#10003; ${esc(topNeg.name)} -$${negDrop}/mo` : `Call ${esc(topNeg.name)} (-$${negDrop}/mo)`}
               </button>`
             : ''
         }
         ${
-          hulu
-            ? `<button type="button" class="ios-chip-btn" data-action="open-bill-sheet" data-bill="b_hulu">
-                ${hulu.blocked || hulu.calledCancel ? '&#10003; Hulu Cut ($18.99)' : 'Block Hulu ($18.99)'}
+          topSub
+            ? `<button type="button" class="ios-chip-btn" data-action="open-bill-sheet" data-bill="${topSub.id}">
+                ${topSub.blocked || topSub.calledCancel ? `&#10003; ${esc(topSub.name)} Cut ($${topSub.amount.toFixed(2)})` : `Block ${esc(topSub.name)} ($${topSub.amount.toFixed(2)})`}
               </button>`
             : ''
         }
@@ -692,7 +707,7 @@ function renderBillsScreen() {
                   <div style="font-weight:700; font-size:0.83rem; color:#8a5107;">
                     Penny can save ~$${s.potentialSavings.toFixed(0)}/mo
                   </div>
-                  <div style="font-size:0.72rem; color:#9a5d0c;">Have Penny call Xfinity or cancel unused Hulu</div>
+                  <div style="font-size:0.72rem; color:#9a5d0c;">Tap any flagged bill below to have Penny negotiate or block renewals</div>
                 </div>
               </div>
               <span style="color:#8a5107; font-weight:700;">&rsaquo;</span>
@@ -740,8 +755,7 @@ function renderBillsScreen() {
 
 function buildInChatCardHtml(cardKind) {
   const s = computeSummary();
-  const xf = state.bills.find((b) => b.id === 'b_xfinity');
-  const hulu = state.bills.find((b) => b.id === 'b_hulu');
+  const xf = getTopNegotiableBill();
 
   if (cardKind === 'pace_chart') {
     const endY = xf?.negotiated ? 30 : 37;
@@ -808,7 +822,7 @@ function buildInChatCardHtml(cardKind) {
                 </div>
                 ${
                   b.negotiated
-                    ? `<button type="button" class="ios-chip-btn" style="font-size:0.7rem; padding:4px 10px;" data-action="inchat-listen-xfinity">&#9654; 0:14</button>`
+                    ? `<button type="button" class="ios-chip-btn" style="font-size:0.7rem; padding:4px 10px;" data-action="inchat-listen-xfinity" data-bill="${b.id}">&#9654; 0:14</button>`
                     : `<button type="button" class="ios-chip-btn" style="background:var(--ios-brand); color:#fff; font-size:0.7rem; padding:5px 10px;" data-action="open-call-approval" data-bill="${b.id}" data-mode="negotiate_rate">Call -$${drop}</button>`
                 }
               </div>`;
@@ -1173,9 +1187,9 @@ function openBillSheet(billId) {
       class="ios-primary-capsule"
       data-action="open-call-approval"
       data-bill="${bill.id}"
-      data-mode="${bill.id === 'b_xfinity' ? 'negotiate_rate' : 'cancel'}"
+      data-mode="${bill.id === 'b_xfinity' || bill.negotiable ? 'negotiate_rate' : 'cancel'}"
     >
-      ${bill.id === 'b_xfinity' ? 'Have Penny Call to Lower Rate' : 'Have Penny Call to Cancel'}
+      ${bill.id === 'b_xfinity' || bill.negotiable ? 'Have Penny Call to Lower Rate' : 'Have Penny Call to Cancel'}
     </button>
     <div style="text-align:center; font-size:0.71rem; color:var(--ios-ink-secondary); margin-top:-4px;">
       Penny dials, waits on hold &amp; confirms with you before finishing
@@ -1362,36 +1376,48 @@ function executeNaturalPrompt(rawPrompt) {
   const replyCards = [];
   let replyText = '';
 
-  if (/xfinity|comcast|internet/i.test(lower) && /call|lower|negotiate/i.test(lower)) {
-    const xf = state.bills.find((b) => b.id === 'b_xfinity');
+  if (/xfinity|comcast|spectrum|verizon|internet|wireless|phone|bill/i.test(lower) && /call|lower|negotiate|drop/i.test(lower)) {
+    const namedNeg = state.bills.find(
+      (b) => (b.id === 'b_xfinity' || b.negotiable) && lower.includes(b.name.toLowerCase().split(' ')[0])
+    );
+    const xf = namedNeg || getTopNegotiableBill();
     if (xf) {
+      const prevAmt = xf.amount;
+      const targetAmt = xf.negotiatedTarget || Math.max(25, Math.round(prevAmt - 30));
+      const saved = Math.max(10, Math.round(prevAmt - targetAmt));
       xf.negotiated = true;
-      xf.amount = 55.0;
+      xf.amount = targetAmt;
       updates.push({
-        logo: './brand-logos/xfinity.png',
-        title: 'Called Xfinity · Saved $30/mo',
-        sub: '4m 12s · $85 -> $55/mo (12 mo)',
+        logo: xf.logo,
+        title: `Called ${xf.name} · Saved $${saved}/mo`,
+        sub: `4m 12s · $${prevAmt.toFixed(0)} -> $${targetAmt.toFixed(0)}/mo (12 mo)`,
         undoType: null,
-        listenTranscript: 'Xfinity loyalty specialist applied $55/mo 12-month fiber promo (down from $85/mo) with zero contract extension penalty.',
+        listenTranscript: `${xf.name} loyalty specialist applied $${targetAmt.toFixed(0)}/mo 12-month promotional rate (down from $${prevAmt.toFixed(0)}/mo) with zero contract extension penalty.`,
       });
+      replyText = `Negotiated ${xf.name} down to $${targetAmt.toFixed(0)}/mo (-$${saved * 12}/yr) and updated your pace curve:`;
     }
     replyCards.push('bills_action', 'pace_chart');
-    replyText = 'Negotiated Xfinity Fiber down to $55/mo (-$360/yr) and updated your December pace curve:';
   }
 
-  if (/hulu/i.test(lower) && /block|cancel|cut|stop/i.test(lower)) {
-    const hulu = state.bills.find((b) => b.id === 'b_hulu');
-    if (hulu && !hulu.blocked) {
-      hulu.blocked = true;
+  if (/hulu|netflix|youtube|disney|spotify|stream|subscription/i.test(lower) && /block|cancel|cut|stop|lock/i.test(lower)) {
+    const namedSub = state.bills.find(
+      (b) => !b.negotiable && b.id !== 'b_xfinity' && lower.includes(b.name.toLowerCase().split(' ')[0])
+    );
+    const subBill = namedSub || getTopCancelableBill();
+    if (subBill && !subBill.blocked) {
+      subBill.blocked = true;
       updates.push({
-        logo: './brand-logos/hulu.png',
-        title: 'Blocked Hulu ($18.99/mo)',
-        sub: 'Amex ...4018 · Saves $228/yr',
-        undoType: 'unblock_hulu',
+        logo: subBill.logo,
+        title: `Blocked ${subBill.name} ($${subBill.amount.toFixed(2)}/mo)`,
+        sub: `${subBill.rail} · Saves $${Math.round(subBill.amount * 12)}/yr`,
+        undoType: 'unblock_bill',
+        billId: subBill.id,
       });
     }
     if (!replyCards.includes('bills_action')) replyCards.push('bills_action');
-    if (!replyText) replyText = 'Locked Hulu ($18.99/mo) on Amex ...4018 with zero shared bills affected:';
+    if (!replyText && subBill) {
+      replyText = `Locked ${subBill.name} ($${subBill.amount.toFixed(2)}/mo) on ${subBill.rail} with zero shared bills affected:`;
+    }
   }
 
   if (/mix|donut|where|categor|breakdown/i.test(lower)) {
@@ -1731,25 +1757,32 @@ document.addEventListener('click', async (e) => {
     }
     renderApp();
   } else if (act === 'open-bill-sheet') {
-    openBillSheet(actEl.getAttribute('data-bill') || 'b_hulu');
+    const fallbackId = getTopCancelableBill()?.id || state.bills[0]?.id;
+    if (fallbackId) openBillSheet(actEl.getAttribute('data-bill') || fallbackId);
   } else if (act === 'open-call-approval') {
-    openCallApprovalSheet(actEl.getAttribute('data-bill') || 'b_xfinity', actEl.getAttribute('data-mode') || 'negotiate_rate');
+    const fallbackId = getTopNegotiableBill()?.id || state.bills[0]?.id;
+    if (fallbackId) openCallApprovalSheet(actEl.getAttribute('data-bill') || fallbackId, actEl.getAttribute('data-mode') || 'negotiate_rate');
   } else if (act === 'confirm-penny-call') {
-    await confirmAndRunPennyCall(actEl.getAttribute('data-bill') || 'b_xfinity', actEl.getAttribute('data-mode') || 'negotiate_rate');
+    const fallbackId = getTopNegotiableBill()?.id || state.bills[0]?.id;
+    if (fallbackId) await confirmAndRunPennyCall(actEl.getAttribute('data-bill') || fallbackId, actEl.getAttribute('data-mode') || 'negotiate_rate');
   } else if (act === 'inchat-toggle-hulu' || act === 'inchat-toggle-bill') {
-    const billId = actEl.getAttribute('data-bill') || 'b_hulu';
+    const billId = actEl.getAttribute('data-bill') || getTopCancelableBill()?.id;
     const bill = state.bills.find((b) => b.id === billId);
     if (bill) {
       bill.blocked = !bill.blocked;
       renderApp();
     }
   } else if (act === 'inchat-listen-xfinity') {
+    const billId = actEl.getAttribute('data-bill') || getTopNegotiableBill()?.id;
+    const bill = state.bills.find((b) => b.id === billId) || getTopNegotiableBill();
+    const lockedRate = bill?.amount || 55;
+    const origRate = (bill?.prevAmount && bill.prevAmount > lockedRate) ? bill.prevAmount : lockedRate + 30;
+    const saved = Math.max(10, Math.round(origRate - lockedRate));
     openTranscriptSheet({
-      logo: './brand-logos/xfinity.png',
-      title: 'Xfinity Fiber Call · Saved $30/mo',
-      sub: '4m 12s · Promotional loyalty rate $55/mo (12 mo)',
-      listenTranscript:
-        'Xfinity loyalty specialist applied a 12-month promotional rate of $55.00/mo (down from $85.00/mo) on the same 800 Mbps plan, saving $360/yr with zero early termination penalty.',
+      logo: bill?.logo || './brand-logos/xfinity.png',
+      title: `${bill?.name || 'Internet'} Call · Saved $${saved}/mo`,
+      sub: `4m 12s · Promotional loyalty rate $${lockedRate.toFixed(0)}/mo (12 mo)`,
+      listenTranscript: `${bill?.name || 'Provider'} loyalty specialist applied a 12-month promotional rate of $${lockedRate.toFixed(2)}/mo (down from $${origRate.toFixed(2)}/mo), saving $${saved * 12}/yr with zero early termination penalty.`,
     });
   } else if (act === 'listen-call') {
     const idx = Number(actEl.getAttribute('data-idx'));
@@ -1792,12 +1825,14 @@ document.addEventListener('click', async (e) => {
   } else if (act === 'voice-dictate') {
     startLocalVoiceDictation();
   } else if (act === 'run-demo-voice') {
-    executeNaturalPrompt("Call Xfinity to lower our bill, block Hulu, and sync kids' PlayMetrics + GameChanger schedules.");
+    const negName = getTopNegotiableBill()?.name || 'internet';
+    const subName = getTopCancelableBill()?.name || 'streaming';
+    executeNaturalPrompt(`Call ${negName} to lower our bill, block ${subName}, and sync kids' PlayMetrics + GameChanger schedules.`);
   } else if (act === 'undo-item') {
     const idx = Number(actEl.getAttribute('data-idx'));
     const item = state.appliedActions[idx];
-    if (item?.undoType === 'unblock_hulu') {
-      const h = state.bills.find((b) => b.id === 'b_hulu');
+    if (item?.undoType === 'unblock_hulu' || item?.undoType === 'unblock_bill') {
+      const h = state.bills.find((b) => b.id === (item.billId || 'b_hulu')) || getTopCancelableBill();
       if (h) h.blocked = false;
     } else if (item?.undoType === 'restore_groc' && item.prevCap) {
       const g = state.categories.find((c) => c.key === 'groceries');

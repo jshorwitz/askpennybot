@@ -1,4 +1,4 @@
-const CACHE_NAME = 'penny-ios-offline-v11';
+const CACHE_NAME = 'penny-ios-offline-v12';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
