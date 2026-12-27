@@ -1,20 +1,39 @@
-let heroApplied = false;
 let callPlaying = false;
 let huluLocked = true;
 
-document.getElementById('hero-voice-trigger')?.addEventListener('click', () => {
-  heroApplied = !heroApplied;
-  const label = document.getElementById('hero-voice-label');
-  const pill = document.getElementById('hero-pace-pill');
-  if (label) {
-    label.textContent = heroApplied
-      ? 'Done: Xfinity -$30/mo & Hulu blocked'
-      : '“Lower Xfinity and block Hulu”';
+const heroVideo = document.getElementById('hero-chat-video');
+const videoToggleBtn = document.getElementById('btn-hero-video-toggle');
+const videoToggleIcon = document.getElementById('hero-video-toggle-icon');
+
+function syncVideoToggleUi() {
+  if (!(heroVideo instanceof HTMLVideoElement) || !videoToggleBtn || !videoToggleIcon) return;
+  const paused = heroVideo.paused;
+  videoToggleBtn.setAttribute('data-paused', String(paused));
+  videoToggleBtn.setAttribute(
+    'aria-label',
+    paused ? 'Play Penny chat video' : 'Pause Penny chat video'
+  );
+  videoToggleIcon.textContent = paused ? '▶' : '❚❚';
+}
+
+if (heroVideo instanceof HTMLVideoElement) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    heroVideo.pause();
   }
-  if (pill) {
-    pill.textContent = heroApplied ? '$519 under pace' : '$470 under pace';
-  }
-});
+  heroVideo.addEventListener('play', syncVideoToggleUi);
+  heroVideo.addEventListener('pause', syncVideoToggleUi);
+
+  const togglePlayback = () => {
+    if (heroVideo.paused) {
+      void heroVideo.play();
+    } else {
+      heroVideo.pause();
+    }
+  };
+
+  heroVideo.addEventListener('click', togglePlayback);
+  videoToggleBtn?.addEventListener('click', togglePlayback);
+}
 
 document.getElementById('btn-bento-listen')?.addEventListener('click', () => {
   callPlaying = !callPlaying;
