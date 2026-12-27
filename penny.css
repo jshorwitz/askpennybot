@@ -1229,18 +1229,21 @@ body.penny-mobile-body {
 
 .consumer-hero-copy h1 {
   margin: 0;
-  font-size: clamp(2.7rem, 5.8vw, 5rem);
+  max-width: 15ch;
+  text-wrap: balance;
+  font-size: clamp(2.55rem, 5.4vw, 4.65rem);
   font-weight: 700;
-  letter-spacing: -0.048em;
-  line-height: 1.02;
+  letter-spacing: -0.046em;
+  line-height: 1.03;
   color: #0f172a;
 }
 
 .consumer-hero-sub {
   margin: 0;
-  max-width: 680px;
-  font-size: clamp(1rem, 1.45vw, 1.25rem);
-  line-height: 1.38;
+  max-width: 620px;
+  text-wrap: balance;
+  font-size: clamp(1rem, 1.45vw, 1.22rem);
+  line-height: 1.4;
   letter-spacing: -0.015em;
   color: #475569;
 }
