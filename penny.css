@@ -1229,11 +1229,11 @@ body.penny-mobile-body {
 
 .consumer-hero-copy h1 {
   margin: 0;
-  max-width: 22ch;
-  font-size: clamp(1.92rem, 5.1vw, 4.45rem);
+  max-width: 26ch;
+  font-size: clamp(1.78rem, 4.6vw, 3.95rem);
   font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1.05;
+  letter-spacing: -0.044em;
+  line-height: 1.06;
   color: #0f172a;
 }
 
