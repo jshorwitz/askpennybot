@@ -12,6 +12,13 @@ const heroVideo = document.getElementById('hero-chat-video');
 const videoToggleBtn = document.getElementById('btn-hero-video-toggle');
 const videoToggleIcon = document.getElementById('hero-video-toggle-icon');
 
+// Flush any stale cache-first Service Worker from earlier previews so live video & pricing always render
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then((regs) => {
+    for (const reg of regs) void reg.update();
+  }).catch(() => {});
+}
+
 function syncVideoToggleUi() {
   if (!(heroVideo instanceof HTMLVideoElement) || !videoToggleBtn || !videoToggleIcon) return;
   const paused = heroVideo.paused;
@@ -24,11 +31,22 @@ function syncVideoToggleUi() {
 }
 
 if (heroVideo instanceof HTMLVideoElement) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    heroVideo.pause();
-  }
+  heroVideo.defaultMuted = true;
+  heroVideo.muted = true;
+  heroVideo.playsInline = true;
   heroVideo.addEventListener('play', syncVideoToggleUi);
   heroVideo.addEventListener('pause', syncVideoToggleUi);
+
+  const ensurePlaying = () => {
+    if (heroVideo.paused) {
+      heroVideo.play().catch(() => {});
+    }
+  };
+  if (heroVideo.readyState >= 2) {
+    ensurePlaying();
+  } else {
+    heroVideo.addEventListener('canplay', ensurePlaying, { once: true });
+  }
 
   const togglePlayback = () => {
     if (heroVideo.paused) {
