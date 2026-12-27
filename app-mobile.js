@@ -1,3 +1,9 @@
+import {
+  hydrateFromSimplifiCsv,
+  loadSimplifiHydration,
+  saveSimplifiHydration,
+} from './simplifi-ingest.js';
+
 const PENNY_PATH =
   'M22.3 85.46a45 45 0 1 1 27.7 9.54l0-10a35 35 0 1 0-21.55-7.42z m9.5 3.04l0-48a21.7 21.7 0 1 1 21.7 21.7l-0.5 0a5.2 5.2 0 0 1 0-10.4l0.5 0a11.3 11.3 0 1 0-11.3-11.3l0 48a5.2 5.2 0 0 1-10.4 0z';
 
@@ -186,7 +192,53 @@ const DEFAULT_STATE = {
 let state = structuredClone(DEFAULT_STATE);
 let activeTab = 'home';
 
+function applySimplifiHydration(hydrated, announceInChat = false) {
+  if (!hydrated || typeof hydrated !== 'object') return;
+  if (Number.isFinite(hydrated.income) && hydrated.income > 0) state.income = hydrated.income;
+  if (Array.isArray(hydrated.categories) && hydrated.categories.length) state.categories = structuredClone(hydrated.categories);
+  if (Array.isArray(hydrated.bills) && hydrated.bills.length) state.bills = structuredClone(hydrated.bills);
+  if (Array.isArray(hydrated.quickReview) && hydrated.quickReview.length) state.quickReview = structuredClone(hydrated.quickReview);
+  if (Array.isArray(hydrated.monthlyHistory) && hydrated.monthlyHistory.length) {
+    state.monthlyHistory = structuredClone(hydrated.monthlyHistory);
+  }
+  state.connectedMcp = 'quicken';
+  const st = hydrated.stats || {};
+  state.appliedActions = [
+    {
+      id: 'act_simplifi_import',
+      logo: './brand-logos/quicken-simplifi.png',
+      title: `Quicken Simplifi Hydrated (${st.transactionCount || 0} tx · ${st.accountCount || 1} accts)`,
+      sub: st.monthlySavingsFound
+        ? `Spotted ${st.priceHikesCount || 0} price hikes & ~$${st.monthlySavingsFound}/mo savings · 100% on-device`
+        : '100% on-device · Zero cloud upload',
+      undoType: null,
+    },
+  ];
+  if (announceInChat) {
+    state.lastPrompt = 'Analyze our Quicken Simplifi accounts and flag bill hikes.';
+    state.chatThread = [
+      {
+        id: 'sim_u1',
+        role: 'user',
+        text: 'Analyze our Quicken Simplifi accounts and flag bill hikes.',
+      },
+      {
+        id: 'sim_p1',
+        role: 'penny',
+        text: `Imported ${st.transactionCount || 0} Simplifi transactions across ${st.accountCount || 1} accounts (${st.priceHikesCount || 0} bill hikes spotted). Manage your pace, spending mix, and bills right inside these cards:`,
+        cards: ['pace_chart', 'spending_donut', 'bills_action'],
+      },
+    ];
+  }
+}
+
 const params = new URLSearchParams(location.search);
+if (params.get('demo') !== '1') {
+  const savedHydration = loadSimplifiHydration();
+  if (savedHydration) {
+    applySimplifiHydration(savedHydration, params.get('imported') === 'simplifi');
+  }
+}
 if (params.get('mcp')) {
   activeTab = 'connect';
   state.connectedMcp = params.get('mcp') || 'quicken';
@@ -196,6 +248,8 @@ if (params.get('mcp')) {
   if (sp && !state.connectedSports.includes(sp)) state.connectedSports.push(sp);
 } else if (params.get('tab')) {
   activeTab = params.get('tab') || 'home';
+} else if (params.get('imported') === 'simplifi' || params.get('imported') === 'quicken_mcp') {
+  activeTab = 'penny';
 }
 
 function esc(s) {
@@ -719,52 +773,70 @@ function buildInChatCardHtml(cardKind) {
   }
 
   if (cardKind === 'bills_action') {
-    const annualSaved = (xf?.negotiated ? 360 : 0) + (hulu?.blocked || hulu?.calledCancel ? 228 : 0);
+    const watchTargets = state.bills.filter((b) => b.watchlist).slice(0, 3);
+    const annualSaved = state.bills.reduce((sum, b) => {
+      if (b.negotiated) {
+        const drop = Math.max(10, b.amount - (b.negotiatedTarget || b.amount - 25));
+        return sum + drop * 12;
+      }
+      if (b.blocked || b.calledCancel) return sum + b.amount * 12;
+      return sum;
+    }, 0);
+
     return `
       <div class="penny-inchat-card">
         <div class="inchat-card-head">
           <span class="inchat-card-kicker">Bills &amp; Renewals</span>
-          <span class="ios-pill ios-pill-green">${annualSaved > 0 ? `+${fmt(annualSaved)}/yr saved` : '2 actions ready'}</span>
+          <span class="ios-pill ios-pill-green">${annualSaved > 0 ? `+${fmt(annualSaved)}/yr saved` : `${watchTargets.length} actions ready`}</span>
         </div>
-        ${
-          xf
-            ? `<div class="inchat-action-row">
+        ${watchTargets
+          .map((b) => {
+            const isNegotiable = b.id === 'b_xfinity' || Boolean(b.negotiable);
+            const drop = Math.max(10, Math.round(b.amount - (b.negotiatedTarget || Math.max(25, b.amount - 25))));
+            if (isNegotiable) {
+              return `<div class="inchat-action-row">
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <img class="brand-logo-img brand-logo-sm" src="${xf.logo}" alt="Xfinity" />
+                  <img class="brand-logo-img brand-logo-sm" src="${b.logo}" alt="${esc(b.name)}" />
                   <div>
-                    <div style="font-weight:700; font-size:0.78rem;">Xfinity Fiber</div>
-                    <div style="font-size:0.67rem; color:var(--ios-ink-secondary);">${xf.negotiated ? 'Locked $55/mo (was $85)' : '$85/mo · Save $30/mo'}</div>
+                    <div style="font-weight:700; font-size:0.78rem;">${esc(b.name)}</div>
+                    <div style="font-size:0.67rem; color:var(--ios-ink-secondary);">${
+                      b.negotiated
+                        ? `Locked $${(b.negotiatedTarget || 55).toFixed(0)}/mo (was $${b.amount.toFixed(0)})`
+                        : `$${b.amount.toFixed(0)}/mo${b.priceHike ? ` (+$${b.priceHike.toFixed(0)} hike)` : ''} · Save $${drop}/mo`
+                    }</div>
                   </div>
                 </div>
                 ${
-                  xf.negotiated
+                  b.negotiated
                     ? `<button type="button" class="ios-chip-btn" style="font-size:0.7rem; padding:4px 10px;" data-action="inchat-listen-xfinity">&#9654; 0:14</button>`
-                    : `<button type="button" class="ios-chip-btn" style="background:var(--ios-brand); color:#fff; font-size:0.7rem; padding:5px 10px;" data-action="open-call-approval" data-bill="b_xfinity" data-mode="negotiate_rate">Call -$30</button>`
+                    : `<button type="button" class="ios-chip-btn" style="background:var(--ios-brand); color:#fff; font-size:0.7rem; padding:5px 10px;" data-action="open-call-approval" data-bill="${b.id}" data-mode="negotiate_rate">Call -$${drop}</button>`
                 }
-              </div>`
-            : ''
-        }
-        ${
-          hulu
-            ? `<div class="inchat-action-row">
+              </div>`;
+            }
+            return `<div class="inchat-action-row">
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <img class="brand-logo-img brand-logo-sm" src="${hulu.logo}" alt="Hulu" />
+                  <img class="brand-logo-img brand-logo-sm" src="${b.logo}" alt="${esc(b.name)}" />
                   <div>
-                    <div style="font-weight:700; font-size:0.78rem;">Hulu (No Ads)</div>
-                    <div style="font-size:0.67rem; color:var(--ios-ink-secondary);">${hulu.blocked ? 'Blocked · -$18.99/mo' : '$18.99/mo · Unused 48d'}</div>
+                    <div style="font-weight:700; font-size:0.78rem;">${esc(b.name)}</div>
+                    <div style="font-size:0.67rem; color:var(--ios-ink-secondary);">${
+                      b.blocked
+                        ? `Blocked · -$${b.amount.toFixed(2)}/mo`
+                        : `$${b.amount.toFixed(2)}/mo${b.priceHike ? ` · Up +$${b.priceHike.toFixed(2)}` : b.unusedDays ? ` · Unused ${b.unusedDays}d` : ''}`
+                    }</div>
                   </div>
                 </div>
                 <button
                   type="button"
                   class="ios-switch"
                   role="switch"
-                  data-action="inchat-toggle-hulu"
-                  aria-checked="${String(Boolean(hulu.blocked))}"
-                  aria-label="Toggle Hulu renewal block"
+                  data-action="inchat-toggle-bill"
+                  data-bill="${b.id}"
+                  aria-checked="${String(Boolean(b.blocked))}"
+                  aria-label="Toggle ${esc(b.name)} renewal block"
                 ></button>
-              </div>`
-            : ''
-        }
+              </div>`;
+          })
+          .join('')}
       </div>`;
   }
 
@@ -814,6 +886,28 @@ function buildInChatCardHtml(cardKind) {
 
   if (cardKind === 'burn_bars') {
     const net = Math.max(0, state.income - s.totalSpent / s.mult);
+    const history =
+      Array.isArray(state.monthlyHistory) && state.monthlyHistory.length
+        ? state.monthlyHistory.slice(-4)
+        : [
+            { label: 'Sep', income: 11000, burn: 8800 },
+            { label: 'Oct', income: 11600, burn: 9600 },
+            { label: 'Nov', income: 11200, burn: 8100 },
+            { label: 'Dec', income: state.income, burn: Math.round(s.totalSpent / s.mult) },
+          ];
+    const maxVal = Math.max(1, ...history.flatMap((m) => [m.income, m.burn]));
+    const barsSvg = history
+      .map((m, idx) => {
+        const xBase = 20 + idx * 58;
+        const incH = Math.max(8, Math.round((m.income / maxVal) * 55));
+        const burnH = Math.max(8, Math.round((m.burn / maxVal) * 55));
+        const isLast = idx === history.length - 1;
+        return `
+          <rect x="${xBase}" y="${70 - incH}" width="12" height="${incH}" rx="3" fill="#196b52" />
+          <rect x="${xBase + 15}" y="${70 - burnH}" width="12" height="${burnH}" rx="3" fill="${isLast ? '#d46632' : '#d9e2ec'}" />
+          <text x="${xBase + 13}" y="83" text-anchor="middle" font-size="9" fill="#8492a6">${esc(m.label)}</text>`;
+      })
+      .join('');
     return `
       <div class="penny-inchat-card">
         <div class="inchat-card-head">
@@ -822,18 +916,7 @@ function buildInChatCardHtml(cardKind) {
         </div>
         <svg viewBox="0 0 248 88" width="100%" height="84" aria-label="In-chat monthly burn bars">
           <line x1="6" y1="70" x2="242" y2="70" stroke="#e8eef4" stroke-width="1" />
-          <rect x="20" y="20" width="12" height="50" rx="3" fill="#196b52" />
-          <rect x="35" y="30" width="12" height="40" rx="3" fill="#d9e2ec" />
-          <text x="33" y="83" text-anchor="middle" font-size="9" fill="#8492a6">Sep</text>
-          <rect x="78" y="17" width="12" height="53" rx="3" fill="#196b52" />
-          <rect x="93" y="26" width="12" height="44" rx="3" fill="#d9e2ec" />
-          <text x="91" y="83" text-anchor="middle" font-size="9" fill="#8492a6">Oct</text>
-          <rect x="136" y="19" width="12" height="51" rx="3" fill="#196b52" />
-          <rect x="151" y="33" width="12" height="37" rx="3" fill="#d9e2ec" />
-          <text x="149" y="83" text-anchor="middle" font-size="9" fill="#8492a6">Nov</text>
-          <rect x="194" y="15" width="12" height="55" rx="3" fill="#196b52" />
-          <rect x="209" y="37" width="12" height="33" rx="3" fill="#d46632" />
-          <text x="207" y="83" text-anchor="middle" font-size="9" fill="#8492a6">Dec</text>
+          ${barsSvg}
         </svg>
       </div>`;
   }
@@ -1384,53 +1467,10 @@ function executeNaturalPrompt(rawPrompt) {
 }
 
 function ingestCsvText(text) {
-  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
-  if (lines.length < 2) return 0;
-  const headers = lines[0].toLowerCase().split(',');
-  const descIdx = headers.findIndex((h) => /merchant|description|name|payee/.test(h));
-  const amtIdx = headers.findIndex((h) => /amount|debit|charge/.test(h));
-  if (descIdx === -1 || amtIdx === -1) return 0;
-
-  let count = 0;
-  let groc = 0;
-  let kids = 0;
-  let dining = 0;
-
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(',');
-    const raw = Number.parseFloat((cols[amtIdx] || '').replace(/[$,]/g, ''));
-    if (!Number.isFinite(raw) || raw === 0) continue;
-    const spend = Math.abs(raw);
-    const d = cols[descIdx] || 'Merchant';
-    count++;
-    if (/costco|trader|whole foods|safeway|kroger|grocery|target/i.test(d)) groc += spend;
-    else if (/soccer|nike|adidas|rei|old navy|school|futsal|playmetrics/i.test(d)) kids += spend;
-    else if (/doordash|uber|cafe|pizza|coffee|restaurant/i.test(d)) dining += spend;
-
-    const sub = CANCEL_URLS.find((c) => c.rx.test(d));
-    if (sub && !state.bills.some((b) => b.name === sub.name)) {
-      state.bills.push({
-        id: 'b_' + Date.now() + '_' + count,
-        day: '15th',
-        name: sub.name,
-        logo: sub.logo,
-        rail: 'Imported CSV',
-        cardKey: 'amex',
-        amount: Number(spend.toFixed(2)),
-        prevAmount: Number(spend.toFixed(2)),
-        unusedDays: 30,
-        paid: false,
-        watchlist: true,
-        blocked: false,
-        url: sub.url,
-      });
-    }
-  }
-
-  if (groc > 0) state.categories.find((c) => c.key === 'groceries').spent = Math.round(groc);
-  if (kids > 0) state.categories.find((c) => c.key === 'kids').spent = Math.round(kids);
-  if (dining > 0) state.categories.find((c) => c.key === 'dining').spent = Math.round(dining);
-  return count;
+  const hydrated = hydrateFromSimplifiCsv(text);
+  saveSimplifiHydration(hydrated);
+  applySimplifiHydration(hydrated, true);
+  return hydrated.stats?.transactionCount || 0;
 }
 
 function ingestIcsText(text) {
@@ -1598,7 +1638,7 @@ async function handleUploadedFiles(files) {
       undoType: null,
     },
   ];
-  activeTab = tx > 0 ? 'budget' : evs > 0 ? 'family' : 'penny';
+  activeTab = tx > 0 ? 'penny' : evs > 0 ? 'family' : 'penny';
   renderApp();
 }
 
@@ -1647,12 +1687,19 @@ document.addEventListener('click', async (e) => {
     const mcpId = actEl.getAttribute('data-mcp') || 'quicken';
     state.connectedMcp = mcpId;
     if (mcpId === 'quicken') {
+      const oauthEndpoint = isLocalVaultServer
+        ? '/api/quicken-mcp/oauth-start'
+        : 'https://penny-billing-prod-794075673812.us-central1.run.app/api/quicken-mcp/oauth-start';
       try {
-        const res = await fetch('/api/quicken-mcp/oauth-start', { method: 'POST' });
+        const res = await fetch(oauthEndpoint, { method: 'POST' });
         if (res.ok) {
           const data = await res.json();
           if (data.authorizeUrl) {
             location.href = data.authorizeUrl;
+            return;
+          }
+          if (data.code === 'PARTNER_APPROVAL_PENDING') {
+            location.href = './simplifi.html';
             return;
           }
         }
@@ -1689,10 +1736,11 @@ document.addEventListener('click', async (e) => {
     openCallApprovalSheet(actEl.getAttribute('data-bill') || 'b_xfinity', actEl.getAttribute('data-mode') || 'negotiate_rate');
   } else if (act === 'confirm-penny-call') {
     await confirmAndRunPennyCall(actEl.getAttribute('data-bill') || 'b_xfinity', actEl.getAttribute('data-mode') || 'negotiate_rate');
-  } else if (act === 'inchat-toggle-hulu') {
-    const hulu = state.bills.find((b) => b.id === 'b_hulu');
-    if (hulu) {
-      hulu.blocked = !hulu.blocked;
+  } else if (act === 'inchat-toggle-hulu' || act === 'inchat-toggle-bill') {
+    const billId = actEl.getAttribute('data-bill') || 'b_hulu';
+    const bill = state.bills.find((b) => b.id === billId);
+    if (bill) {
+      bill.blocked = !bill.blocked;
       renderApp();
     }
   } else if (act === 'inchat-listen-xfinity') {
