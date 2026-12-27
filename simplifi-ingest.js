@@ -349,12 +349,18 @@ export function hydrateFromSimplifiCsv(rawCsvText) {
     const priceCreep = Number((latest.amount - older.amount).toFixed(2));
     const hasHike = priceCreep >= 1.5;
 
-    const isActionableSub =
-      Boolean(known?.negotiable) ||
-      hasHike ||
-      /subscription|streaming|hulu|netflix|youtube|disney|spotify|peloton|gym|apple\.com\/bill|nytimes/i.test(
+    const isEssentialUtilityOrHousing =
+      /mortgage|rent|hoa|electric|pge|pacific gas|portland general|coned|edison|water|sewer|trash|nw natural|tax|tuition|daycare|childcare|medical/i.test(
         `${entry.displayPayee} ${entry.category}`
       );
+
+    const isActionableSub =
+      !isEssentialUtilityOrHousing &&
+      (Boolean(known?.negotiable) ||
+        hasHike ||
+        /subscription|streaming|hulu|netflix|youtube|disney|spotify|peloton|gym|apple\.com\/bill|nytimes/i.test(
+          `${entry.displayPayee} ${entry.category}`
+        ));
 
     const targetDrop = known?.targetDrop
       ? known.targetDrop
