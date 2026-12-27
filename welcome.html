@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Welcome to Penny Pro &amp; TestFlight Beta</title>
+    <title>Welcome to Penny Family &middot; SpreadJoy</title>
     <link rel="stylesheet" href="./penny.css" />
   </head>
   <body style="background: linear-gradient(180deg, #d9efe6 0%, #f6faf8 55%, #ffffff 100%); min-height: 100vh;">
-    <div style="max-width: 620px; margin: 0 auto; padding: 56px 24px;">
+    <div style="max-width: 620px; margin: 0 auto; padding: 56px 24px 36px;">
       <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 28px; padding: 36px 32px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08); text-align: center;">
         <a class="site-brand" href="./" style="justify-content: center; margin-bottom: 18px;">
           <span class="penny-squircle" aria-hidden="true">
@@ -23,19 +23,19 @@
 
         <div class="beta-eyebrow-pill" style="margin: 0 auto 14px;">
           <span class="beta-live-dot"></span>
-          <span id="welcome-status-pill">Founding Member &middot; iOS TestFlight</span>
+          <span id="welcome-status-pill">Penny Family &middot; Priority iOS TestFlight</span>
         </div>
 
         <h1 style="font-size: 2rem; letter-spacing: -0.035em; margin: 0 0 10px; color: #0f172a;">
-          You&rsquo;re in the Penny Beta.
+          Welcome to Penny.
         </h1>
         <p id="welcome-subtitle" style="color: #475569; font-size: 0.98rem; line-height: 1.45; margin: 0 0 24px;">
-          Your priority iOS TestFlight invite and Penny Pro license key are ready below.
+          Your 7-day free trial, priority iOS TestFlight invite, and Penny Family license key are active below.
         </p>
 
         <div id="license-card" style="background: #f6faf8; border: 1.5px solid #cce3d8; border-radius: 18px; padding: 18px; margin-bottom: 24px;">
           <div style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: #196b52; text-transform: uppercase; margin-bottom: 6px;">
-            Penny Pro License Key
+            Penny Family License Key
           </div>
           <div id="license-key-display" style="font-family: var(--ios-mono); font-size: 1.25rem; font-weight: 700; color: #0f172a; letter-spacing: 0.06em;">
             Verifying session…
@@ -43,10 +43,14 @@
         </div>
 
         <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-          <a class="header-get-pill" href="./app.html" style="padding: 13px 24px; font-size: 0.95rem;">Open iPhone Preview &rarr;</a>
+          <a class="header-get-pill" href="./app.html?tab=penny" style="padding: 13px 24px; font-size: 0.95rem;">Open Penny Chat &rarr;</a>
           <a class="header-demo-link" href="./downloads/AskPennyBot-Local.zip" style="padding: 13px 20px; border: 1px solid #cbd5e1; border-radius: 999px;">Download Mac CLI</a>
         </div>
       </div>
+
+      <p style="text-align: center; font-size: 0.78rem; color: #94a3b8; margin-top: 24px;">
+        &copy; 2026 SpreadJoy &middot; A Neoteric3D product. All rights reserved.
+      </p>
     </div>
 
     <script type="module">
@@ -54,7 +58,10 @@
       const sessionId = params.get('session_id');
       const keyEl = document.getElementById('license-key-display');
       const subEl = document.getElementById('welcome-subtitle');
-      const apiBase = typeof window.PENNY_BILLING_API === 'string' ? window.PENNY_BILLING_API : '';
+      const apiBase =
+        location.hostname === '127.0.0.1' || location.hostname === 'localhost'
+          ? ''
+          : 'https://penny-billing-prod-794075673812.us-central1.run.app';
 
       if (!sessionId) {
         if (keyEl) keyEl.textContent = 'TESTFLIGHT-BETA-QUEUED';
@@ -73,7 +80,7 @@
             }
           })
           .catch(() => {
-            if (keyEl) keyEl.textContent = 'CHECK-EMAIL-FOR-KEY';
+            if (keyEl) keyEl.textContent = 'ACTIVE-TRIAL';
           });
       }
     </script>

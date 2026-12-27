@@ -1990,6 +1990,311 @@ body.penny-mobile-body {
   color: #64748b;
 }
 
+/* Simple 1-Card Family Membership ($8/mo or $68/yr) */
+.hero-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.hero-secondary-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1.5px solid #cbdcd3;
+  color: #0f172a;
+  text-decoration: none;
+  font-size: 0.94rem;
+  font-weight: 600;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.hero-secondary-pill:hover {
+  border-color: #196b52;
+  transform: translateY(-1px);
+}
+
+.pricing-card-section {
+  width: 100%;
+  background: linear-gradient(145deg, #f3faf6 0%, #f8fafc 100%);
+  border: 1.5px solid #cfe3d9;
+  border-radius: 30px;
+  padding: 32px 36px;
+  display: grid;
+  grid-template-columns: 1.2fr 0.95fr;
+  align-items: center;
+  gap: 32px;
+}
+
+.pricing-left h2 {
+  margin: 6px 0 16px;
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #0f172a;
+}
+
+.pricing-perks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.pricing-perks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  color: #334155;
+}
+
+.perk-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e3f3ec;
+  color: #155e47;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pricing-right-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 24px;
+  padding: 24px 26px;
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.04),
+    0 18px 40px rgba(15, 23, 42, 0.07);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.billing-toggle {
+  display: inline-flex;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 999px;
+  gap: 4px;
+}
+
+.billing-seg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-family: var(--ios-font);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.billing-seg-btn[aria-selected="true"] {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.save-chip {
+  background: #fef0e6;
+  color: #b85321;
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.price-display-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.price-big {
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: #0f172a;
+}
+
+.price-unit {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.price-note {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #64748b;
+  margin-top: -4px;
+}
+
+.pricing-buy-btn {
+  width: 100%;
+  margin-top: 4px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #1f7f61 0%, #155c46 100%);
+  border: 1.5px solid #d46632;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.98rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 10px 24px rgba(21, 92, 70, 0.2);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.pricing-buy-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(21, 92, 70, 0.26);
+}
+
+.stripe-trust-line {
+  font-size: 0.73rem;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+.closing-form-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 340px;
+}
+
+.testflight-dark-form {
+  max-width: 400px;
+  margin-top: 0;
+  padding: 5px 5px 5px 16px;
+}
+
+/* Rich Interactive In-Chat UI Cards inside /app.html */
+.penny-chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-bottom: 6px;
+}
+
+.penny-msg-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.penny-avatar-rail {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #1f7f61 0%, #196b52 65%, #114d3a 100%);
+  border: 1.2px solid #e07a45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.penny-bubble-stack {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.penny-text-bubble {
+  align-self: flex-start;
+  max-width: 94%;
+  background: #ffffff;
+  border: 1px solid #e3ebf1;
+  border-radius: 17px 17px 17px 5px;
+  padding: 8.5px 12px;
+  font-size: 0.81rem;
+  line-height: 1.38;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+
+.penny-inchat-card {
+  background: #ffffff;
+  border: 1.5px solid #d5e6de;
+  border-radius: 18px 18px 18px 6px;
+  padding: 11px 13px;
+  box-shadow:
+    0 3px 8px rgba(15, 23, 42, 0.035),
+    0 10px 22px rgba(25, 107, 82, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inchat-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.inchat-card-kicker {
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #196b52;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.inchat-card-kicker::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #196b52;
+}
+
+.inchat-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #f6faf8;
+  border-radius: 12px;
+  padding: 7.5px 10px;
+}
+
 /* Closing Spruce & Copper Banner */
 .closing-banner {
   width: 100%;
@@ -2160,6 +2465,19 @@ body.penny-mobile-body {
   }
   .bento-trio {
     grid-template-columns: 1fr;
+  }
+  .pricing-card-section {
+    grid-template-columns: 1fr;
+    padding: 24px 20px;
+    gap: 22px;
+  }
+  .closing-form-wrap {
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+  }
+  .testflight-dark-form {
+    max-width: 100%;
   }
   .works-with-dock {
     flex-direction: column;

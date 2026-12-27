@@ -157,7 +157,20 @@ const DEFAULT_STATE = {
     { title: 'Elementary Winter Concert', date: '2027-01-06', time: '5:00-6:15 PM', loc: 'ParentSquare · Auditorium', overlap: true },
     { title: 'Winter Baseball Clinic', date: '2027-01-09', time: '10:00-11:30 AM', loc: 'GameChanger · Turf', overlap: false },
   ],
-  lastPrompt: "Call Xfinity to lower our bill, block Hulu, and sync kids' PlayMetrics + GameChanger schedules.",
+  lastPrompt: "How's December looking, and can you lower internet?",
+  chatThread: [
+    {
+      id: 'm1',
+      role: 'user',
+      text: "How's December looking, and can you lower internet?",
+    },
+    {
+      id: 'm2',
+      role: 'penny',
+      text: "You're pacing comfortably under budget. Tap right inside the cards below to lower Xfinity or lock unused Hulu:",
+      cards: ['pace_chart', 'bills_action'],
+    },
+  ],
   appliedActions: [
     {
       id: 'act_tip',
@@ -671,88 +684,255 @@ function renderBillsScreen() {
   `;
 }
 
+function buildInChatCardHtml(cardKind) {
+  const s = computeSummary();
+  const xf = state.bills.find((b) => b.id === 'b_xfinity');
+  const hulu = state.bills.find((b) => b.id === 'b_hulu');
+
+  if (cardKind === 'pace_chart') {
+    const endY = xf?.negotiated ? 30 : 37;
+    return `
+      <div class="penny-inchat-card">
+        <div class="inchat-card-head">
+          <span class="inchat-card-kicker">${state.budgetPeriod === 'quarterly' ? 'Q4 Pace' : 'December Pace'}</span>
+          <span class="ios-pill ${s.underPace >= 0 ? 'ios-pill-green' : 'ios-pill-coral'}">${fmt(Math.abs(s.underPace))} ${s.underPace >= 0 ? 'under' : 'over'}</span>
+        </div>
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:6px;">
+          <div>
+            <span style="font-size:1.35rem; font-weight:700; letter-spacing:-0.035em;">${fmt(s.totalSpent)}</span>
+            <span style="font-size:0.72rem; color:var(--ios-ink-secondary);"> of ${fmt(s.totalCap)}</span>
+          </div>
+          <button type="button" class="ios-chip-btn" style="font-size:0.68rem; padding:3px 9px;" data-action="set-period" data-period="${state.budgetPeriod === 'quarterly' ? 'monthly' : 'quarterly'}">
+            ${state.budgetPeriod === 'quarterly' ? 'Quarterly ↻' : 'Monthly ↻'}
+          </button>
+        </div>
+        <svg viewBox="0 0 256 68" width="100%" height="64" aria-label="In-chat budget pace curve">
+          <line x1="4" y1="60" x2="250" y2="10" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="3.5 3.5" />
+          <path d="M 4 60 C 56 55, 108 46, 154 38 S 190 ${endY + 2}, 206 ${endY} L 206 64 L 4 64 Z" fill="rgba(25, 107, 82, 0.14)" />
+          <path d="M 4 60 C 56 55, 108 46, 154 38 S 190 ${endY + 2}, 206 ${endY}" fill="none" stroke="#196b52" stroke-width="2.6" stroke-linecap="round" />
+          <circle cx="206" cy="${endY}" r="4.2" fill="#196b52" stroke="#ffffff" stroke-width="2" />
+        </svg>
+        <div class="ios-row-between" style="font-size:0.64rem; color:var(--ios-ink-tertiary);">
+          <span>Dec 1</span><span>Dec 15</span><span>Today</span><span>Dec 31</span>
+        </div>
+      </div>`;
+  }
+
+  if (cardKind === 'bills_action') {
+    const annualSaved = (xf?.negotiated ? 360 : 0) + (hulu?.blocked || hulu?.calledCancel ? 228 : 0);
+    return `
+      <div class="penny-inchat-card">
+        <div class="inchat-card-head">
+          <span class="inchat-card-kicker">Bills &amp; Renewals</span>
+          <span class="ios-pill ios-pill-green">${annualSaved > 0 ? `+${fmt(annualSaved)}/yr saved` : '2 actions ready'}</span>
+        </div>
+        ${
+          xf
+            ? `<div class="inchat-action-row">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <img class="brand-logo-img brand-logo-sm" src="${xf.logo}" alt="Xfinity" />
+                  <div>
+                    <div style="font-weight:700; font-size:0.78rem;">Xfinity Fiber</div>
+                    <div style="font-size:0.67rem; color:var(--ios-ink-secondary);">${xf.negotiated ? 'Locked $55/mo (was $85)' : '$85/mo · Save $30/mo'}</div>
+                  </div>
+                </div>
+                ${
+                  xf.negotiated
+                    ? `<button type="button" class="ios-chip-btn" style="font-size:0.7rem; padding:4px 10px;" data-action="inchat-listen-xfinity">&#9654; 0:14</button>`
+                    : `<button type="button" class="ios-chip-btn" style="background:var(--ios-brand); color:#fff; font-size:0.7rem; padding:5px 10px;" data-action="open-call-approval" data-bill="b_xfinity" data-mode="negotiate_rate">Call -$30</button>`
+                }
+              </div>`
+            : ''
+        }
+        ${
+          hulu
+            ? `<div class="inchat-action-row">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <img class="brand-logo-img brand-logo-sm" src="${hulu.logo}" alt="Hulu" />
+                  <div>
+                    <div style="font-weight:700; font-size:0.78rem;">Hulu (No Ads)</div>
+                    <div style="font-size:0.67rem; color:var(--ios-ink-secondary);">${hulu.blocked ? 'Blocked · -$18.99/mo' : '$18.99/mo · Unused 48d'}</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="ios-switch"
+                  role="switch"
+                  data-action="inchat-toggle-hulu"
+                  aria-checked="${String(Boolean(hulu.blocked))}"
+                  aria-label="Toggle Hulu renewal block"
+                ></button>
+              </div>`
+            : ''
+        }
+      </div>`;
+  }
+
+  if (cardKind === 'spending_donut') {
+    const circ = 2 * Math.PI * 34;
+    let offset = 0;
+    const topCats = state.categories.slice(0, 4);
+    const arcs = state.categories
+      .map((c) => {
+        const val = c.spent * s.mult;
+        const len = Math.max(2, (val / Math.max(1, s.totalCap)) * circ);
+        const svg = `<circle cx="44" cy="44" r="34" fill="none" stroke="${c.color}" stroke-width="11" stroke-dasharray="${len.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" />`;
+        offset += len + 1.4;
+        return svg;
+      })
+      .join('');
+    return `
+      <div class="penny-inchat-card">
+        <div class="inchat-card-head">
+          <span class="inchat-card-kicker">Spending Mix</span>
+          <span class="ios-pill ios-pill-green">${s.usedPct}% of cap</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <svg width="88" height="88" viewBox="0 0 88 88" aria-label="In-chat spending donut">
+            <circle cx="44" cy="44" r="34" fill="none" stroke="#edf2f7" stroke-width="11" />
+            <g transform="rotate(-90 44 44)">${arcs}</g>
+            <text x="44" y="43" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">${fmt(s.totalSpent)}</text>
+            <text x="44" y="54" text-anchor="middle" font-size="8.5" fill="#8e99a8">spent</text>
+          </svg>
+          <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+            ${topCats
+              .map(
+                (c) => `
+              <div class="ios-row-between" style="font-size:0.72rem; cursor:pointer;" data-action="edit-cat-cap" data-cat="${c.key}" title="Tap to edit budget cap">
+                <span style="display:inline-flex; align-items:center; gap:5px;">
+                  <i style="width:7px; height:7px; border-radius:50%; background:${c.color}; display:inline-block;"></i>
+                  ${esc(c.label.split(' ')[0])}
+                </span>
+                <strong>${fmt(c.spent * s.mult)} / ${fmt(c.cap * s.mult)}</strong>
+              </div>`
+              )
+              .join('')}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  if (cardKind === 'burn_bars') {
+    const net = Math.max(0, state.income - s.totalSpent / s.mult);
+    return `
+      <div class="penny-inchat-card">
+        <div class="inchat-card-head">
+          <span class="inchat-card-kicker">Cash In vs. Monthly Burn</span>
+          <span class="ios-pill ios-pill-green">+${fmt(net)}/mo net</span>
+        </div>
+        <svg viewBox="0 0 248 88" width="100%" height="84" aria-label="In-chat monthly burn bars">
+          <line x1="6" y1="70" x2="242" y2="70" stroke="#e8eef4" stroke-width="1" />
+          <rect x="20" y="20" width="12" height="50" rx="3" fill="#196b52" />
+          <rect x="35" y="30" width="12" height="40" rx="3" fill="#d9e2ec" />
+          <text x="33" y="83" text-anchor="middle" font-size="9" fill="#8492a6">Sep</text>
+          <rect x="78" y="17" width="12" height="53" rx="3" fill="#196b52" />
+          <rect x="93" y="26" width="12" height="44" rx="3" fill="#d9e2ec" />
+          <text x="91" y="83" text-anchor="middle" font-size="9" fill="#8492a6">Oct</text>
+          <rect x="136" y="19" width="12" height="51" rx="3" fill="#196b52" />
+          <rect x="151" y="33" width="12" height="37" rx="3" fill="#d9e2ec" />
+          <text x="149" y="83" text-anchor="middle" font-size="9" fill="#8492a6">Nov</text>
+          <rect x="194" y="15" width="12" height="55" rx="3" fill="#196b52" />
+          <rect x="209" y="37" width="12" height="33" rx="3" fill="#d46632" />
+          <text x="207" y="83" text-anchor="middle" font-size="9" fill="#8492a6">Dec</text>
+        </svg>
+      </div>`;
+  }
+
+  if (typeof cardKind === 'object' && cardKind?.type === 'affordability_gauge') {
+    const amt = Number(cardKind.amount || 320);
+    const afterCash = Math.max(0, state.checking - amt);
+    const cushionAboveFloor = afterCash - state.floor;
+    const fillPct = Math.min(100, Math.round((afterCash / Math.max(1, state.targetPool)) * 100));
+    const safe = cushionAboveFloor >= 0;
+    return `
+      <div class="penny-inchat-card">
+        <div class="inchat-card-head">
+          <span class="inchat-card-kicker">Guardrail Simulation</span>
+          <span class="ios-pill ${safe ? 'ios-pill-green' : 'ios-pill-coral'}">${safe ? 'Safe ✓' : 'Breaches Floor'}</span>
+        </div>
+        <div class="ios-row-between" style="font-size:0.78rem;">
+          <span>Checking after ${fmt(amt)}</span>
+          <strong>${fmt(afterCash)}</strong>
+        </div>
+        <div class="ios-progress-track" style="width:100%; height:9px;">
+          <div class="ios-progress-fill" style="width:${fillPct}%; background:${safe ? 'var(--ios-brand)' : 'var(--ios-coral)'};"></div>
+        </div>
+        <div class="ios-row-between" style="font-size:0.68rem; color:var(--ios-ink-secondary);">
+          <span>Floor ${fmt(state.floor)}</span>
+          <span>${safe ? `+${fmt(cushionAboveFloor)} cushion left` : `${fmt(Math.abs(cushionAboveFloor))} under floor`}</span>
+        </div>
+      </div>`;
+  }
+
+  if (cardKind === 'schedule_card') {
+    return `
+      <div class="penny-inchat-card">
+        <div class="inchat-card-head">
+          <span class="inchat-card-kicker">Family &amp; Sports (.ics)</span>
+          <span class="ios-pill ios-pill-coral">${state.events.filter((e) => e.overlap).length} overlap</span>
+        </div>
+        ${state.events
+          .slice(0, 3)
+          .map(
+            (ev) => `
+          <div class="inchat-action-row">
+            <div>
+              <div style="font-weight:700; font-size:0.76rem;">${esc(ev.title)}</div>
+              <div style="font-size:0.66rem; color:var(--ios-ink-secondary);">${esc(ev.date)} &middot; ${esc(ev.time)}</div>
+            </div>
+            <span class="ios-pill ${ev.overlap ? 'ios-pill-coral' : 'ios-pill-green'}">${ev.overlap ? 'Overlap' : 'Clear'}</span>
+          </div>`
+          )
+          .join('')}
+      </div>`;
+  }
+
+  return '';
+}
+
 function renderPennyTalkScreen() {
-  const annualSavings =
-    (state.bills.find((b) => b.id === 'b_xfinity')?.negotiated ? 360 : 0) +
-    (state.bills.find((b) => b.id === 'b_hulu')?.blocked || state.bills.find((b) => b.id === 'b_hulu')?.calledCancel ? 228 : 0);
-  const projectedCushion = state.checking + annualSavings;
+  const thread = Array.isArray(state.chatThread) && state.chatThread.length ? state.chatThread : DEFAULT_STATE.chatThread;
 
   return `
     <div class="ios-row-between">
-      <h1 style="margin:0; font-size:1.45rem; letter-spacing:-0.03em;">Ask Penny</h1>
-      <span class="ios-pill ios-pill-green">Private on iPhone</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="penny-squircle" style="width:28px; height:28px; border-radius:9px;">${pennyMarkSvg(16)}</span>
+        <div>
+          <strong style="font-size:0.96rem; letter-spacing:-0.02em;">Penny</strong>
+          <div style="font-size:0.66rem; color:var(--ios-brand); font-weight:600;" id="voice-status-label">&bull; On-Device AI &amp; Voice</div>
+        </div>
+      </div>
+      <button type="button" class="ios-chip-btn" data-action="share-partner">Share summary</button>
     </div>
 
-    <div class="ios-card" style="padding:10px 13px;">
-      <div class="ios-row-between">
-        <div style="display:flex; align-items:center; gap:9px;">
-          <button type="button" class="ios-voice-orb" data-action="voice-dictate" title="Start Hex / Web Speech voice input">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="9" y1="6" x2="9" y2="18"/><line x1="14" y1="8" x2="14" y2="16"/><line x1="19" y1="10" x2="19" y2="14"/></svg>
-          </button>
-          <div>
-            <div style="font-weight:700; font-size:0.82rem;" id="voice-status-label">Hex Local Voice &middot; Ready</div>
-            <div style="font-size:0.7rem; color:var(--ios-ink-secondary);">Audio stays 100% on your device</div>
-          </div>
-        </div>
-        <button type="button" class="ios-chip-btn" data-action="run-demo-voice">Run sample</button>
-      </div>
-    </div>
-
-    <div class="ios-chat-bubble-user">"${esc(state.lastPrompt)}"</div>
-
-    <section class="ios-card">
-      <div class="ios-row-between" style="margin-bottom:8px;">
-        <div style="display:flex; align-items:center; gap:7px;">
-          <span class="ios-family-dot" style="width:20px; height:20px; background:var(--ios-brand-soft);">${pennyMarkSvg(13, '#196b52')}</span>
-          <strong style="font-size:0.85rem;">Done: ${state.appliedActions.length} update${state.appliedActions.length === 1 ? '' : 's'} applied</strong>
-        </div>
-        <span style="font-size:0.7rem; color:var(--ios-ink-tertiary);">Just now</span>
-      </div>
-      ${state.appliedActions
-        .map(
-          (a, idx) => `
-        <div class="ios-list-row">
-          <div style="display:flex; align-items:center; gap:9px;">
-            ${a.logo ? `<img class="brand-logo-img brand-logo-sm" src="${a.logo}" alt="" />` : ''}
-            <div>
-              <div style="font-weight:700; font-size:0.81rem;">${esc(a.title)}</div>
-              <div style="font-size:0.71rem; color:var(--ios-ink-secondary);">${esc(a.sub)}</div>
-            </div>
-          </div>
-          ${
-            a.listenTranscript
-              ? `<button type="button" class="ios-chip-btn" data-action="listen-call" data-idx="${idx}">&#9654; Listen</button>`
-              : a.undoType
-                ? `<button type="button" class="ios-chip-btn" style="background:#f3f5f8; color:var(--ios-ink);" data-action="undo-item" data-idx="${idx}">Undo</button>`
-                : ''
+    <div class="penny-chat-thread" id="penny-chat-scroll">
+      ${thread
+        .map((msg) => {
+          if (msg.role === 'user') {
+            return `<div class="ios-chat-bubble-user">&ldquo;${esc(msg.text)}&rdquo;</div>`;
           }
-        </div>`
-        )
+          return `
+            <div class="penny-msg-group">
+              <span class="penny-avatar-rail">${pennyMarkSvg(13)}</span>
+              <div class="penny-bubble-stack">
+                <div class="penny-text-bubble">${esc(msg.text)}</div>
+                ${(msg.cards || []).map((c) => buildInChatCardHtml(c)).join('')}
+              </div>
+            </div>`;
+        })
         .join('')}
-
-      <div class="ios-row-between" style="margin-top:10px; padding:8px 11px; border-radius:11px; background:var(--ios-brand-soft); color:var(--ios-brand); font-size:0.77rem; font-weight:700;">
-        <span>Annual savings +${fmt(annualSavings)}/yr</span>
-        <span>Cushion ${fmt(projectedCushion)}</span>
-      </div>
-
-      <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-        <button type="button" class="ios-chip-btn" style="background:var(--ios-brand); color:#fff; padding:7px 13px;" data-action="share-partner">
-          Send Spouse Summary
-        </button>
-        <button type="button" class="ios-chip-btn" style="background:#f3f5f8; color:var(--ios-ink); padding:7px 13px;" data-action="go-tab" data-target="budget">
-          View Budget
-        </button>
-      </div>
-    </section>
-
-    <div class="ios-action-chips">
-      <button type="button" class="ios-chip-btn" data-prompt="Call Xfinity to lower our bill, block Hulu, and sync PlayMetrics + GameChanger">Call Xfinity + Block Hulu</button>
-      <button type="button" class="ios-chip-btn" data-prompt="Can we afford $320 for weekend ski passes?">Afford $320 passes?</button>
     </div>
 
-    <form id="penny-talk-form" class="ios-composer-bar" style="margin-top:auto;">
+    <div class="ios-action-chips" style="margin-top:auto; padding-top:4px;">
+      <button type="button" class="ios-chip-btn" data-prompt="Show our spending mix donut">Spending mix</button>
+      <button type="button" class="ios-chip-btn" data-prompt="Show monthly cash in vs burn">Monthly burn</button>
+      <button type="button" class="ios-chip-btn" data-prompt="Can we afford $320 for weekend ski passes?">Afford $320?</button>
+      <button type="button" class="ios-chip-btn" data-prompt="Show kids sports schedule">Kids sports</button>
+    </div>
+
+    <form id="penny-talk-form" class="ios-composer-bar">
       <label for="penny-talk-input" class="visually-hidden">Ask or tell Penny to update</label>
-      <input id="penny-talk-input" type="text" placeholder="Ask or update anything..." required />
+      <input id="penny-talk-input" type="text" placeholder="Ask Penny for a chart, bill cut, or update…" required />
       <button type="button" class="ios-voice-orb" style="background:#edf5f1; color:var(--ios-brand);" data-action="voice-dictate" title="Dictate by voice">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
       </button>
@@ -1043,6 +1223,23 @@ async function confirmAndRunPennyCall(billId, mode) {
     });
   }
 
+  if (!Array.isArray(state.chatThread)) state.chatThread = structuredClone(DEFAULT_STATE.chatThread);
+  state.chatThread.push({
+    id: 'm_call_u_' + Date.now(),
+    role: 'user',
+    text: state.lastPrompt,
+  });
+  state.chatThread.push({
+    id: 'm_call_p_' + Date.now(),
+    role: 'penny',
+    text:
+      mode === 'cancel'
+        ? `Done — canceled ${bill.name} and armed your card block. Updated your pace chart:`
+        : `Done — negotiated ${bill.name} down to $${targetRate.toFixed(0)}/mo. Here's your updated pace:`,
+    cards: ['pace_chart', 'bills_action'],
+  });
+  if (state.chatThread.length > 10) state.chatThread = state.chatThread.slice(-10);
+
   document.getElementById('ios-sheet-backdrop').hidden = true;
   activeTab = 'penny';
   renderApp();
@@ -1079,6 +1276,8 @@ function executeNaturalPrompt(rawPrompt) {
   state.lastPrompt = q;
   const lower = q.toLowerCase();
   const updates = [];
+  const replyCards = [];
+  let replyText = '';
 
   if (/xfinity|comcast|internet/i.test(lower) && /call|lower|negotiate/i.test(lower)) {
     const xf = state.bills.find((b) => b.id === 'b_xfinity');
@@ -1093,6 +1292,8 @@ function executeNaturalPrompt(rawPrompt) {
         listenTranscript: 'Xfinity loyalty specialist applied $55/mo 12-month fiber promo (down from $85/mo) with zero contract extension penalty.',
       });
     }
+    replyCards.push('bills_action', 'pace_chart');
+    replyText = 'Negotiated Xfinity Fiber down to $55/mo (-$360/yr) and updated your December pace curve:';
   }
 
   if (/hulu/i.test(lower) && /block|cancel|cut|stop/i.test(lower)) {
@@ -1106,9 +1307,21 @@ function executeNaturalPrompt(rawPrompt) {
         undoType: 'unblock_hulu',
       });
     }
+    if (!replyCards.includes('bills_action')) replyCards.push('bills_action');
+    if (!replyText) replyText = 'Locked Hulu ($18.99/mo) on Amex ...4018 with zero shared bills affected:';
   }
 
-  if (/playmetrics|gamechanger|teamsnap|sport|schedule/i.test(lower)) {
+  if (/mix|donut|where|categor|breakdown/i.test(lower)) {
+    replyCards.push('spending_donut');
+    if (!replyText) replyText = 'Here is your live Spending Mix (tap any category inside the card to adjust its cap):';
+  }
+
+  if (/burn|cash in|income|net|bar/i.test(lower)) {
+    replyCards.push('burn_bars');
+    if (!replyText) replyText = 'Cash coming in vs. monthly spending across the last 4 months:';
+  }
+
+  if (/playmetrics|gamechanger|teamsnap|sport|schedule|soccer/i.test(lower)) {
     if (!state.connectedSports.includes('playmetrics')) state.connectedSports.push('playmetrics');
     if (!state.connectedSports.includes('gamechanger')) state.connectedSports.push('gamechanger');
     updates.push({
@@ -1117,6 +1330,8 @@ function executeNaturalPrompt(rawPrompt) {
       sub: 'PlayMetrics & GameChanger · No email',
       undoType: null,
     });
+    replyCards.push('schedule_card');
+    if (!replyText) replyText = 'Synced PlayMetrics & GameChanger (.ics) and flagged 1 conflict on Jan 6:';
   }
 
   const grocMatch = lower.match(/grocer\w*.*?\$\s*([\d,]+)/i) || lower.match(/\$\s*([\d,]+).*?grocer/i);
@@ -1132,32 +1347,40 @@ function executeNaturalPrompt(rawPrompt) {
         undoType: 'restore_groc',
         prevCap,
       });
+      replyCards.push('spending_donut');
+      replyText = `Updated your Groceries cap from ${fmt(prevCap)} to ${fmt(nextCap)}/mo:`;
     }
   }
 
   const amtMatch = q.match(/\$\s*([\d,]+(?:\.\d{1,2})?)/);
-  if (!updates.length && amtMatch && /afford|buy|pass|cleat|spend|trip/i.test(lower)) {
+  if (!replyCards.length && amtMatch && /afford|buy|pass|cleat|spend|trip/i.test(lower)) {
     const amt = Number(amtMatch[1].replace(/,/g, ''));
     const cushionLeft = state.checking - state.floor - amt;
-    updates.push({
-      title: cushionLeft >= 0 ? `Yes: ${fmt(amt)} fits your guardrails` : `Hold: ${fmt(amt)} breaches floor`,
-      sub: `Leaves ${fmt(Math.max(0, cushionLeft))} above your ${fmt(state.floor)} safety floor.`,
-      undoType: null,
-    });
+    replyCards.push({ type: 'affordability_gauge', amount: amt });
+    replyText =
+      cushionLeft >= 0
+        ? `Yes — ${fmt(amt)} fits comfortably and leaves ${fmt(cushionLeft)} above your ${fmt(state.floor)} safety floor:`
+        : `Hold off — ${fmt(amt)} would dip ${fmt(Math.abs(cushionLeft))} below your ${fmt(state.floor)} safety floor:`;
   }
 
-  if (!updates.length) {
+  if (!replyCards.length) {
     const s = computeSummary();
-    updates.push({
-      title: `${fmt(Math.abs(s.underPace))} ${s.underPace >= 0 ? 'under' : 'over'} December pace`,
-      sub: `${fmt(state.checking)} checking cash · ~$${s.potentialSavings.toFixed(0)}/mo ready for Penny to save.`,
-      undoType: null,
-    });
+    replyCards.push('pace_chart', 'bills_action');
+    replyText = `You're ${fmt(Math.abs(s.underPace))} ${s.underPace >= 0 ? 'under' : 'over'} December pace with ${fmt(state.checking)} in checking:`;
   }
 
-  state.appliedActions = updates;
+  if (updates.length) state.appliedActions = updates;
+  if (!Array.isArray(state.chatThread)) state.chatThread = structuredClone(DEFAULT_STATE.chatThread);
+  state.chatThread.push({ id: 'u_' + Date.now(), role: 'user', text: q });
+  state.chatThread.push({ id: 'p_' + Date.now(), role: 'penny', text: replyText, cards: replyCards });
+  if (state.chatThread.length > 10) state.chatThread = state.chatThread.slice(-10);
+
   activeTab = 'penny';
   renderApp();
+  requestAnimationFrame(() => {
+    const mainEl = document.getElementById('ios-screen-root');
+    if (mainEl) mainEl.scrollTop = mainEl.scrollHeight;
+  });
 }
 
 function ingestCsvText(text) {
@@ -1466,6 +1689,20 @@ document.addEventListener('click', async (e) => {
     openCallApprovalSheet(actEl.getAttribute('data-bill') || 'b_xfinity', actEl.getAttribute('data-mode') || 'negotiate_rate');
   } else if (act === 'confirm-penny-call') {
     await confirmAndRunPennyCall(actEl.getAttribute('data-bill') || 'b_xfinity', actEl.getAttribute('data-mode') || 'negotiate_rate');
+  } else if (act === 'inchat-toggle-hulu') {
+    const hulu = state.bills.find((b) => b.id === 'b_hulu');
+    if (hulu) {
+      hulu.blocked = !hulu.blocked;
+      renderApp();
+    }
+  } else if (act === 'inchat-listen-xfinity') {
+    openTranscriptSheet({
+      logo: './brand-logos/xfinity.png',
+      title: 'Xfinity Fiber Call · Saved $30/mo',
+      sub: '4m 12s · Promotional loyalty rate $55/mo (12 mo)',
+      listenTranscript:
+        'Xfinity loyalty specialist applied a 12-month promotional rate of $55.00/mo (down from $85.00/mo) on the same 800 Mbps plan, saving $360/yr with zero early termination penalty.',
+    });
   } else if (act === 'listen-call') {
     const idx = Number(actEl.getAttribute('data-idx'));
     openTranscriptSheet(state.appliedActions[idx]);

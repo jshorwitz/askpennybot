@@ -24,50 +24,51 @@
         </a>
 
         <div class="header-actions">
-          <a class="header-demo-link" href="./app.html">Try demo</a>
-          <a class="header-get-pill" href="#testflight-form" id="btn-header-testflight">Join TestFlight</a>
+          <a class="header-demo-link" href="./app.html?tab=penny">Live chat demo</a>
+          <a class="header-demo-link" href="#pricing">Pricing</a>
+          <a
+            class="header-get-pill"
+            href="https://buy.stripe.com/bJe5kD9T07lS29LfXSeIw0m"
+            data-checkout-cta="header"
+          >
+            Start Free Trial &middot; $8/mo
+          </a>
         </div>
       </header>
 
       <section class="consumer-hero-copy" aria-labelledby="hero-heading">
         <div class="beta-eyebrow-pill">
           <span class="beta-live-dot" aria-hidden="true"></span>
-          <span>iOS TestFlight Beta &middot; Early Access</span>
+          <span>iOS TestFlight Beta + Mac &amp; Web &middot; 7-Day Free Trial</span>
         </div>
 
         <h1 id="hero-heading">
           Don&rsquo;t track your budget<br />and fill out spreadsheets.<br />Let AI manage it.
         </h1>
         <p class="consumer-hero-sub">
-          Built for busy families, not finance people. Zero setup &middot; check spending and lower bills on the go just by asking.
+          Built for busy families, not finance people. Zero setup &middot; check spending and lower bills on the go right inside the chat.
         </p>
 
-        <!-- Clean 1-Field iOS TestFlight Beta Form -->
-        <form class="testflight-pill-form" id="testflight-form" novalidate>
-          <label class="visually-hidden" for="testflight-email">Apple ID email for TestFlight</label>
-          <input
-            type="email"
-            id="testflight-email"
-            name="email"
-            class="testflight-input"
-            placeholder="Enter Apple ID email for TestFlight…"
-            autocomplete="email"
-            required
-          />
-          <button type="submit" class="testflight-submit-btn" id="testflight-submit-btn">
-            <span id="testflight-submit-label">Join iOS Beta</span>
-            <span class="copper-arrow-disc copper-arrow-sm" aria-hidden="true">&rarr;</span>
-          </button>
-        </form>
-
-        <div class="testflight-feedback" id="testflight-feedback" hidden aria-live="polite"></div>
+        <div class="hero-action-row">
+          <a
+            class="hero-cta-pill"
+            id="hero-trial-cta"
+            href="https://buy.stripe.com/bJe5kD9T07lS29LfXSeIw0m"
+          >
+            <span>Start 7-Day Free Trial &middot; $8/mo</span>
+            <span class="copper-arrow-disc" aria-hidden="true">&rarr;</span>
+          </a>
+          <a class="hero-secondary-pill" href="./app.html?tab=penny">
+            Try interactive chat &rarr;
+          </a>
+        </div>
 
         <p class="hero-demo-subnote">
-          Free during iOS TestFlight beta &middot; <a href="./app.html">Try instant interactive preview &rarr;</a>
+          Both partners included &middot; 0% cut of bill savings &middot; <a href="#testflight-banner" id="link-jump-testflight">Or join free iOS TestFlight waitlist &darr;</a>
         </p>
       </section>
 
-      <!-- Single True-Proportion Titanium iPhone 16 Pro (In-Chat Cards Video) -->
+      <!-- Single True-Proportion Titanium iPhone 16 Pro (In-Chat Rich Cards Video) -->
       <div class="hero-device-composition">
         <div class="waisted-iphone">
           <div class="waisted-screen waisted-screen-video">
@@ -99,7 +100,7 @@
       </div>
     </div>
 
-    <!-- Clean Data-First Chart Showcase -->
+    <!-- Clean Data-First Chart Showcase + Simple $8/mo Membership -->
     <main class="consumer-lower">
       <section class="bento-trio" aria-label="Household financial charts">
         <!-- Chart 1: Spending Breakdown Donut -->
@@ -172,7 +173,7 @@
 
           <div class="bento-copy">
             <h2>See where money goes.</h2>
-            <p>Instant category rings with zero manual tagging.</p>
+            <p>Live charts drop straight into your chat with zero tagging.</p>
           </div>
         </article>
 
@@ -239,8 +240,50 @@
         </article>
       </section>
 
-      <!-- Dark Spruce & Copper TestFlight Beta Closing Banner -->
-      <section class="closing-banner" aria-labelledby="closing-heading">
+      <!-- Simple, Transparent 1-Card Family Pricing ($8/mo or $68/yr) -->
+      <section class="pricing-card-section" id="pricing" aria-labelledby="pricing-heading">
+        <div class="pricing-left">
+          <span class="chart-mini-kicker" style="color:#196b52;">SIMPLE FAMILY MEMBERSHIP</span>
+          <h2 id="pricing-heading">One lowered bill pays for months of Penny.</h2>
+          <ul class="pricing-perks">
+            <li><span class="perk-check">&#10003;</span>Both partners included &middot; priority iOS TestFlight, Mac &amp; Web</li>
+            <li><span class="perk-check">&#10003;</span>AI bill negotiation &amp; card locks with <strong>0% cut of your savings</strong></li>
+            <li><span class="perk-check">&#10003;</span>100% private on-device voice &amp; vault &middot; cancel in one tap</li>
+          </ul>
+        </div>
+
+        <div class="pricing-right-box">
+          <div class="billing-toggle" role="tablist" aria-label="Billing interval">
+            <button type="button" class="billing-seg-btn" data-plan="monthly" aria-selected="true">
+              Monthly
+            </button>
+            <button type="button" class="billing-seg-btn" data-plan="annual" aria-selected="false">
+              Annual <span class="save-chip">Save 29%</span>
+            </button>
+          </div>
+
+          <div class="price-display-row">
+            <span class="price-big" id="price-amount">$8</span>
+            <span class="price-unit" id="price-unit">/ month</span>
+          </div>
+          <div class="price-note" id="price-subnote">7-day free trial &middot; Cancel anytime</div>
+
+          <a
+            class="pricing-buy-btn"
+            id="pricing-checkout-btn"
+            href="https://buy.stripe.com/bJe5kD9T07lS29LfXSeIw0m"
+          >
+            <span id="pricing-btn-label">Start 7-Day Free Trial</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <div class="stripe-trust-line">
+            Secure Stripe checkout by SpreadJoy &middot; Instant license key &amp; TestFlight invite
+          </div>
+        </div>
+      </section>
+
+      <!-- Dark Spruce & Copper Free iOS TestFlight Beta Banner -->
+      <section class="closing-banner" id="testflight-banner" aria-labelledby="closing-heading">
         <div class="closing-left">
           <span class="penny-squircle closing-squircle" aria-hidden="true">
             <svg class="penny-mark-svg" viewBox="0 0 100 100">
@@ -251,21 +294,37 @@
             </svg>
           </span>
           <div>
-            <h2 id="closing-heading">Get early access on TestFlight.</h2>
-            <p>New iOS beta invites go out weekly &middot; Free during beta.</p>
+            <h2 id="closing-heading">Just want the free iOS TestFlight beta?</h2>
+            <p>Drop your Apple ID email and we&rsquo;ll send your TestFlight invite.</p>
           </div>
         </div>
 
-        <div class="closing-actions">
-          <a class="closing-cta-pill" href="#testflight-form" id="btn-footer-testflight">Request TestFlight Invite &uarr;</a>
+        <div class="closing-form-wrap">
+          <form class="testflight-pill-form testflight-dark-form" id="testflight-form" novalidate>
+            <label class="visually-hidden" for="testflight-email">Apple ID email for TestFlight</label>
+            <input
+              type="email"
+              id="testflight-email"
+              name="email"
+              class="testflight-input"
+              placeholder="Apple ID email…"
+              autocomplete="email"
+              required
+            />
+            <button type="submit" class="testflight-submit-btn" id="testflight-submit-btn">
+              <span id="testflight-submit-label">Join TestFlight</span>
+            </button>
+          </form>
+          <div class="testflight-feedback" id="testflight-feedback" hidden aria-live="polite"></div>
         </div>
       </section>
 
       <footer class="minimal-footer">
-        <span>Penny &middot; askpenny.bot</span>
+        <span>&copy; 2026 SpreadJoy &middot; A Neoteric3D product. All rights reserved. &middot; askpenny.bot</span>
         <div class="minimal-footer-links">
-          <a href="./app.html">Interactive Preview</a>
-          <a href="./downloads/AskPennyBot-Local.zip">Mac CLI Beta</a>
+          <a href="./app.html?tab=penny">Live Chat Demo</a>
+          <a href="#pricing">Pricing ($8/mo)</a>
+          <a href="./downloads/AskPennyBot-Local.zip">Mac CLI</a>
         </div>
       </footer>
     </main>
