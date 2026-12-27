@@ -3,440 +3,209 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AskPenny.bot - Your Private Family Bot (Runs on Your Device)</title>
+    <title>askpenny.bot - Private On-Device Family Bot</title>
     <link rel="manifest" href="./manifest.json" />
-    <link rel="stylesheet" href="./styles.css" />
-    <style>
-      .site-wrap {
-        max-width: 1000px;
-        margin: 0 auto;
-        padding: 24px 20px 72px;
-        display: flex;
-        flex-direction: column;
-        gap: 28px;
-      }
-      .nav-bar {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 16px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-      }
-      .nav-logo {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-weight: 800;
-        font-size: 1.05rem;
-        letter-spacing: -0.02em;
-      }
-      .hero-split {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-        gap: 20px;
-        align-items: stretch;
-      }
-      .hero-copy {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 32px 28px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 20px;
-      }
-      .hero-copy h1 {
-        margin: 8px 0 10px;
-        font-size: clamp(1.85rem, 3.8vw, 2.55rem);
-        line-height: 1.1;
-        letter-spacing: -0.03em;
-        text-wrap: balance;
-      }
-      .hero-sub {
-        margin: 0;
-        font-size: 1rem;
-        color: var(--ink-muted);
-        line-height: 1.48;
-      }
-      .cta-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-      .trust-strip {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .demo-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 14px;
-      }
-      .demo-window-bar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 0.78rem;
-        font-family: var(--font-mono);
-        color: var(--ink-muted);
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--border);
-      }
-      .demo-screen {
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 14px;
-        min-height: 185px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .demo-q {
-        align-self: flex-end;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 7px 11px;
-        font-size: 0.82rem;
-        font-weight: 600;
-      }
-      .demo-a {
-        background: var(--surface);
-        border-left: 3px solid var(--teal);
-        border-radius: 8px;
-        padding: 10px 12px;
-        font-size: 0.84rem;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .pillars-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
-        gap: 12px;
-      }
-      .pillar-tile {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 16px 18px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .pillar-tag {
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--teal);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-      }
-      .pillar-tile strong {
-        font-size: 0.96rem;
-      }
-      .pillar-tile span {
-        font-size: 0.84rem;
-        color: var(--ink-muted);
-      }
-      .install-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
-        gap: 14px;
-      }
-      .install-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 14px;
-      }
-      .install-card h2 {
-        margin: 4px 0 6px;
-        font-size: 1.05rem;
-      }
-      .prompt-pre {
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 14px;
-        font-family: var(--font-mono);
-        font-size: 0.8rem;
-        white-space: pre-wrap;
-        margin: 10px 0 0;
-      }
-      .site-foot {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 10px;
-        font-size: 0.8rem;
-        color: var(--ink-muted);
-        padding-top: 8px;
-      }
-    </style>
+    <link rel="stylesheet" href="./penny.css" />
   </head>
   <body>
-    <main class="site-wrap">
-      <nav class="nav-bar" aria-label="Primary">
-        <div class="nav-logo">
-          <span>AskPenny.bot</span>
-          <span class="pill pill-good">100% On-Device</span>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a href="./downloads/AskPennyBot-Local.zip" class="btn btn-secondary btn-sm" style="text-decoration:none;">Download Mac / PC</a>
-          <a href="./app.html" class="btn btn-primary btn-sm" style="text-decoration:none;">Open Private App</a>
-        </div>
-      </nav>
+    <div class="shell">
+      <header class="nav">
+        <a class="wordmark" href="./" aria-label="askpenny.bot home">
+          <span class="coin-mark" aria-hidden="true">1¢</span>
+          <span>askpenny<span class="wordmark-dot">.bot</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="./downloads/AskPennyBot-Local.zip">Mac &amp; PC (.zip)</a>
+          <a href="./app.html" class="nav-pill">Open App &rarr;</a>
+        </nav>
+      </header>
 
-      <!-- Split Hero: Short Punchy Copy + Live Interactive Penny Preview -->
-      <section class="hero-split" aria-label="Introduction">
-        <div class="hero-copy">
+      <main>
+        <section class="hero" aria-labelledby="hero-heading">
           <div>
-            <span class="pillar-tag">Private Family Household Bot</span>
-            <h1>Your family's money and life. Never on a cloud server.</h1>
-            <p class="hero-sub">
-              Drop a bank CSV or kids' sports calendar. Penny guards your cash safety floor, kills forgotten subscriptions, catches carpool overlaps, and pinches every penny right on your own device.
-            </p>
-          </div>
-
-          <div style="display:flex; flex-direction:column; gap:14px;">
-            <div class="cta-row">
-              <a href="./app.html" class="btn btn-primary" style="text-decoration:none;">Launch On-Device App (Web / iPhone)</a>
-              <a href="./downloads/AskPennyBot-Local.zip" class="btn btn-secondary" style="text-decoration:none;">Download Mac &amp; PC (.zip)</a>
+            <div class="penny-artifact">
+              <span class="penny-coin-lg" aria-hidden="true">1¢</span>
+              <span class="eyebrow">Runs on your phone &amp; Mac &middot; Zero cloud</span>
             </div>
-            <div class="trust-strip">
-              <span class="pill pill-good">Zero Network Calls</span>
-              <span class="pill pill-good">Works Offline</span>
-              <span class="pill pill-good">AES-256 Vault File</span>
-              <span class="pill pill-good">$0 Forever</span>
+
+            <h1 id="hero-heading">
+              Calm your family money and life. <span>Never on a cloud.</span>
+            </h1>
+
+            <p class="intro">
+              Drop a bank CSV or kids' sports calendar. Penny guards your checking safety floor, kills forgotten subscriptions, finds kids' gear deals, and catches carpool overlaps right on your device.
+            </p>
+
+            <div class="cta-group">
+              <a class="cta-primary" href="./app.html">
+                Open Private App <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a class="cta-secondary" href="./downloads/AskPennyBot-Local.zip">
+                Download Mac &amp; PC
+              </a>
             </div>
+
+            <ul class="facts" aria-label="Privacy guarantees">
+              <li>
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.42l2.543 2.544 6.543-6.544a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                Works offline
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.42l2.543 2.544 6.543-6.544a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                Network-locked CSP
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.42l2.543 2.544 6.543-6.544a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                AES-256 vault file
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.42l2.543 2.544 6.543-6.544a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                Free forever
+              </li>
+            </ul>
           </div>
-        </div>
 
-        <!-- Live Interactive Bot Card (Click Any Chip) -->
-        <div class="demo-card" aria-label="Interactive Penny preview">
-          <div class="demo-window-bar">
-            <span>penny // 127.0.0.1 local vault</span>
-            <span class="pill pill-good">CSP: connect-src 'none'</span>
-          </div>
+          <!-- Interactive Live Penny Device Preview -->
+          <aside class="stage-frame" aria-label="Interactive Penny preview">
+            <div class="stage-top">
+              <div class="stage-tabs" role="tablist" aria-label="Preview modes">
+                <button type="button" class="stage-tab" role="tab" data-view="floor" aria-selected="true">Floor</button>
+                <button type="button" class="stage-tab" role="tab" data-view="leaks" aria-selected="false">Leaks</button>
+                <button type="button" class="stage-tab" role="tab" data-view="deals" aria-selected="false">Deals</button>
+                <button type="button" class="stage-tab" role="tab" data-view="carpool" aria-selected="false">4:30 PM</button>
+              </div>
+              <span class="lock-chip">On-Device</span>
+            </div>
 
-          <div class="demo-screen" id="demo-screen" aria-live="polite"></div>
+            <div class="stage-canvas" id="stage-canvas" aria-live="polite"></div>
+          </aside>
+        </section>
 
-          <div class="chips-wrap" id="demo-chips">
-            <button type="button" class="chip-btn" data-demo="afford" aria-pressed="true">Can we afford $320 ski passes?</button>
-            <button type="button" class="chip-btn" data-demo="leaks" aria-pressed="false">Kill forgotten subscriptions</button>
-            <button type="button" class="chip-btn" data-demo="deals" aria-pressed="false">Kids cleats &amp; clothes deals</button>
-            <button type="button" class="chip-btn" data-demo="schedule" aria-pressed="false">4:30 PM carpool conflict?</button>
-          </div>
-        </div>
-      </section>
+        <section class="editorial-three" aria-label="Why families use Penny">
+          <article>
+            <div class="ed-icon" aria-hidden="true">$</div>
+            <h2>Guard your checking floor</h2>
+            <p>Set one hard safety line and weekly caps. Test "Can we afford $320 ski passes?" in two seconds before you swipe.</p>
+          </article>
 
-      <!-- 3 Day-1 Install Options (No DIY Homework) -->
-      <section class="install-grid" aria-label="Day 1 ways to run AskPennyBot">
-        <article class="install-card">
-          <div>
-            <span class="pillar-tag">01 / iPhone, iPad &amp; Browser</span>
-            <h2>Instant Offline App</h2>
-            <p class="muted">
-              Locked by your browser's own security engine (<code>connect-src 'none'</code>) so zero bytes can ever leave your phone. Tap <strong>Share -&gt; Add to Home Screen</strong> on iOS.
-            </p>
-          </div>
-          <a href="./app.html" class="btn btn-primary btn-sm" style="text-decoration:none; text-align:center;">Open On-Device App</a>
-        </article>
+          <article>
+            <div class="ed-icon" aria-hidden="true">%</div>
+            <h2>Kill leaks &amp; pinch deals</h2>
+            <p>Spot duplicate app trials with 1-click cancel links and save 30-50% on kids' cleats, sneakers, and winter shells.</p>
+          </article>
 
-        <article class="install-card">
-          <div>
-            <span class="pillar-tag">02 / Mac &amp; Windows Desktop</span>
-            <h2>Local 127.0.0.1 Launcher</h2>
-            <p class="muted">
-              Unzip and double-click <code>Start AskPennyBot</code>. Runs strictly on local loopback (<code>127.0.0.1:8480</code>) with an encrypted disk vault in <code>~/.askpennybot</code>.
-            </p>
-          </div>
-          <a href="./downloads/AskPennyBot-Local.zip" class="btn btn-secondary btn-sm" style="text-decoration:none; text-align:center;">Download Local Bundle (.zip)</a>
-        </article>
+          <article>
+            <div class="ed-icon" aria-hidden="true">&#x2713;</div>
+            <h2>Runs on your hardware</h2>
+            <p>Add to your iPhone Home Screen (offline-locked) or unzip the double-click Mac &amp; PC app on <code>127.0.0.1</code>.</p>
+          </article>
+        </section>
+      </main>
 
-        <article class="install-card">
-          <div>
-            <span class="pillar-tag">03 / Email-Teammate Mode</span>
-            <h2>Monday 7:30 AM Couple Bot</h2>
-            <p class="muted">
-              Want both partners to email <code>penny@teamyourfamily.com</code> on your home Mac mini? Grab our 1-click AI builder blueprint below.
-            </p>
-          </div>
-          <a href="#builder-drawer" class="btn btn-secondary btn-sm" id="btn-open-builder" style="text-decoration:none; text-align:center;">Get Email Bot Blueprint</a>
-        </article>
-      </section>
-
-      <!-- 6 Compact Whole-HouseholdTiles (1 Crisp Line Each) -->
-      <section class="pillars-grid" aria-label="Six household capabilities">
-        <div class="pillar-tile">
-          <span class="pillar-tag">Cash Runway</span>
-          <strong>Hard Checking Safety Floor</strong>
-          <span>Test any purchase against your cash floor and weekly caps before swiping.</span>
+      <footer class="site-footer">
+        <span>One private vault for your family's money, bills, and schedules.</span>
+        <div class="footer-links">
+          <a href="./app.html">Launch Web / iOS App</a>
+          <a href="./downloads/AskPennyBot-Local.zip">Download Mac &amp; PC (.zip)</a>
         </div>
-        <div class="pillar-tile">
-          <span class="pillar-tag">Kill-List</span>
-          <strong>1-Click Subscription Cuts</strong>
-          <span>Spots duplicate app bills and zombie trials from any CSV with direct cancel links.</span>
-        </div>
-        <div class="pillar-tile">
-          <span class="pillar-tag">Penny-Pincher</span>
-          <strong>Kids Clothes &amp; Gear Deals</strong>
-          <span>Catches $35 shipping traps and surfaces 30-50% promo codes on shoes and outerwear.</span>
-        </div>
-        <div class="pillar-tile">
-          <span class="pillar-tag">Family Radar</span>
-          <strong>School &amp; Sports Overlaps</strong>
-          <span>Drop TeamSnap, GameChanger, or school .ics files to flag pickup collisions early.</span>
-        </div>
-        <div class="pillar-tile">
-          <span class="pillar-tag">Home Ops</span>
-          <strong>Utilities &amp; Property Taxes</strong>
-          <span>Tracks electric, gas, water, waste, and semi-annual tax installments in one place.</span>
-        </div>
-        <div class="pillar-tile">
-          <span class="pillar-tag">Zero Cloud</span>
-          <strong>Encrypted .pennyvault Files</strong>
-          <span>Save and unlock your family vault with AES-256-GCM in iCloud Drive or local disk.</span>
-        </div>
-      </section>
-
-      <!-- Collapsible Power-User AI Builder Prompt (Zero Wall of Text!) -->
-      <details class="card details-card" id="builder-drawer">
-        <summary class="details-summary">Optional for Builders: 1-Click Prompt to Add a Local Monday 7:30 AM Email Daemon</summary>
-        <div class="details-body">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span class="muted">Paste into Claude Code, Cursor, or Antigravity on your home Mac to wire Apple Mail / iCloud+ Custom Domain replies on <code>127.0.0.1</code>.</span>
-            <span class="copy">
-              <button type="button" class="btn btn-primary btn-sm copy-button" command="--copy" commandfor="builder-prompt">Copy Prompt</button>
-              <span class="tip" role="status"></span>
-            </span>
-          </div>
-          <pre class="prompt-pre" id="builder-prompt">Build a local-only Family Household Bot running strictly on 127.0.0.1 (zero public web ports) with AES-256-GCM encrypted SQLite storage. Interview me with 5 short questions (checking balance &amp; safety floor, monthly net pay &amp; loans, partner emails + custom domain alias via iCloud+ IMAP/SMTP, kids sports .ics feeds, and favorite kids clothing/grocery stores), then wire a local dashboard, CSV/.ics drag-and-drop, promo-code deal harvester, and a Monday 7:30 AM couple pacing email.</pre>
-        </div>
-      </details>
-
-      <footer class="site-foot">
-        <span>AskPenny.bot - Built so families never have to hand their finances or kids' schedules to an ad cloud.</span>
-        <a href="./downloads/AskPennyBot-Local.zip" style="color:var(--teal);">Download Auditable Local Source (.zip)</a>
       </footer>
-    </main>
+    </div>
 
     <script type="module">
-      const DEMOS = {
-        afford: {
-          q: 'Can we afford $320 for weekend ski passes?',
-          badge: 'FITS GUARDRAILS',
-          badgeCls: 'pill-good',
-          headline: 'Yes - keeps $12,480 above your $12,000 safety floor.',
-          lines: [
-            'Discretionary cap after purchase: $485 / $600 (81%)',
-            'Tip: Buy lift eGift cards at warehouse club first to pinch $48 (15%).',
-          ],
-        },
-        leaks: {
-          q: 'Scan our Apple Card & checking CSV for forgotten subscriptions.',
-          badge: '$242.91/MO FOUND',
-          badgeCls: 'pill-urgent',
-          headline: '4 recurring leaks ($2,915/yr) ready to cut in 1 click:',
-          lines: [
-            '5x Apple App Store trials ($114.95/mo) + Hulu Live ($89.99/mo)',
-            'Prime Video Add-Ons ($27.98/mo) + Uber One ($9.99/mo)',
-          ],
-        },
-        deals: {
-          q: 'Boys outgrew soccer cleats and rain shells. Best way to pinch?',
-          badge: 'SAVE ~42%',
-          badgeCls: 'pill-good',
-          headline: '3 active plays before paying full retail:',
-          lines: [
-            '27% off cleats promo code + skip $35 overseas sneaker shipping fees',
-            'Trade in outgrown Patagonia/REI shells for $35-$50 instant credit',
-          ],
-        },
-        schedule: {
-          q: 'Any school or sports conflicts next week?',
-          badge: '1 OVERLAP WED',
-          badgeCls: 'pill-attention',
-          headline: 'Wednesday 4:30 PM - 6:00 PM needs split pickup:',
-          lines: [
-            '4:30 PM U11 Soccer Practice (Westlake Field 2)',
-            '5:00 PM Elementary Winter Concert (School Auditorium)',
-          ],
-        },
+      const VIEWS = {
+        floor: `
+          <div>
+            <div class="stage-metric-label">Cushion Above $12,000 Safety Floor</div>
+            <div class="stage-metric-big">+$12,800</div>
+            <div class="stage-meter"><div class="stage-meter-fill" style="width: 68%;"></div></div>
+          </div>
+          <div class="stage-rows">
+            <div class="stage-row">
+              <span><strong>$320</strong> Weekend ski passes?</span>
+              <span class="tag tag-green">Safe &middot; Fits Cap</span>
+            </div>
+            <div class="stage-row">
+              <span>Groceries pace ($210 / $300 wk)</span>
+              <span class="tag tag-green">70%</span>
+            </div>
+          </div>
+        `,
+        leaks: `
+          <div>
+            <div class="stage-metric-label">Forgotten Subscriptions Found</div>
+            <div class="stage-metric-big" style="color: var(--copper);">$242/mo</div>
+          </div>
+          <div class="stage-rows">
+            <div class="stage-row">
+              <span><strong>Apple App Store</strong> (5 trials)</span>
+              <span class="tag tag-red">$114.95 &middot; Cut</span>
+            </div>
+            <div class="stage-row">
+              <span><strong>Hulu + Live TV</strong></span>
+              <span class="tag tag-red">$89.99 &middot; Cut</span>
+            </div>
+            <div class="stage-row">
+              <span><strong>Prime Video Channels</strong></span>
+              <span class="tag tag-copper">$27.98 &middot; Cut</span>
+            </div>
+          </div>
+        `,
+        deals: `
+          <div>
+            <div class="stage-metric-label">Kids Clothes &amp; Gear Pinches</div>
+            <div class="stage-metric-big" style="color: var(--forest);">Save 42%</div>
+          </div>
+          <div class="stage-rows">
+            <div class="stage-row">
+              <span><strong>Youth Soccer Cleats</strong> (Promo)</span>
+              <span class="tag tag-green">27% Off</span>
+            </div>
+            <div class="stage-row">
+              <span><strong>Nike Fleece &amp; Sneakers</strong></span>
+              <span class="tag tag-green">$30 + Free Ship</span>
+            </div>
+            <div class="stage-row">
+              <span><strong>Outgrown Rain Shell Trade-In</strong></span>
+              <span class="tag tag-copper">+$40 Credit</span>
+            </div>
+          </div>
+        `,
+        carpool: `
+          <div>
+            <div class="stage-metric-label">Wednesday School &amp; Sports Radar</div>
+            <div class="stage-metric-big">1 Overlap</div>
+          </div>
+          <div class="stage-rows">
+            <div class="stage-row">
+              <span><strong>4:30 PM</strong> U11 Soccer (Field 2)</span>
+              <span class="tag tag-copper">Parent A</span>
+            </div>
+            <div class="stage-row">
+              <span><strong>5:00 PM</strong> Winter Concert</span>
+              <span class="tag tag-copper">Parent B</span>
+            </div>
+            <div class="stage-row">
+              <span><strong>Sat 9:00 AM</strong> Futsal Match</span>
+              <span class="tag tag-green">Clear</span>
+            </div>
+          </div>
+        `,
       };
 
-      const screenEl = document.getElementById('demo-screen');
-      function showDemo(key) {
-        const d = DEMOS[key] || DEMOS.afford;
-        screenEl.innerHTML = `
-          <div class="demo-q">${d.q}</div>
-          <div class="demo-a">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <strong>${d.headline}</strong>
-              <span class="pill ${d.badgeCls}">${d.badge}</span>
-            </div>
-            <div class="conn-sub">- ${d.lines[0]}</div>
-            <div class="conn-sub">- ${d.lines[1]}</div>
-          </div>
-        `;
+      const canvas = document.getElementById('stage-canvas');
+      function renderView(k) {
+        canvas.innerHTML = VIEWS[k] || VIEWS.floor;
       }
-      showDemo('afford');
+      renderView('floor');
 
-      for (const chip of document.querySelectorAll('#demo-chips .chip-btn')) {
-        chip.addEventListener('click', () => {
-          for (const c of document.querySelectorAll('#demo-chips .chip-btn')) {
-            c.setAttribute('aria-pressed', String(c === chip));
+      for (const tab of document.querySelectorAll('.stage-tab')) {
+        tab.addEventListener('click', () => {
+          for (const t of document.querySelectorAll('.stage-tab')) {
+            t.setAttribute('aria-selected', String(t === tab));
           }
-          showDemo(chip.getAttribute('data-demo'));
+          renderView(tab.getAttribute('data-view'));
         });
       }
-
-      document.getElementById('btn-open-builder').addEventListener('click', () => {
-        document.getElementById('builder-drawer').open = true;
-      });
-
-      const timers = new WeakMap();
-      let lastMsg = '';
-      async function doCopy(btn, target) {
-        const text = target?.innerText?.trim();
-        if (!text) return;
-        const tip = btn.nextElementSibling;
-        clearTimeout(timers.get(btn));
-        btn.removeAttribute('data-copied');
-        let ok = true;
-        try { await navigator.clipboard.writeText(text); } catch { ok = false; }
-        let msg = ok ? 'Copied' : 'Copy failed';
-        if (msg === lastMsg) msg += '\u00A0';
-        lastMsg = msg;
-        btn.setAttribute(ok ? 'data-copied' : 'data-failed', '');
-        if (tip) tip.textContent = msg;
-        timers.set(btn, setTimeout(() => {
-          btn.removeAttribute('data-copied');
-          btn.removeAttribute('data-failed');
-          if (tip) tip.textContent = '';
-        }, 2000));
-      }
-      document.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[command^="--copy"]');
-        if (btn) doCopy(btn, document.getElementById(btn.getAttribute('commandfor')));
-      });
     </script>
   </body>
 </html>
