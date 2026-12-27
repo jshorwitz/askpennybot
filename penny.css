@@ -1183,9 +1183,7 @@ body.penny-mobile-body {
 
 .consumer-hero-stage {
   position: relative;
-  overflow: hidden;
-  background: linear-gradient(180deg, #d9efe6 0%, #eaf5f0 48%, #f6faf8 86%, #ffffff 100%);
-  border-bottom: 1px solid #eef2f6;
+  background: linear-gradient(180deg, #d9efe6 0%, #eaf5f0 46%, #f8fbf9 78%, #ffffff 100%);
 }
 
 .consumer-header {
@@ -1249,30 +1247,64 @@ body.penny-mobile-body {
 
 .hero-device-composition {
   position: relative;
-  max-width: 1080px;
+  max-width: 1040px;
   margin: 0 auto;
-  height: 520px;
+  padding-bottom: 16px;
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 
+/* Realistic Machined Titanium iPhone 16 Pro Chassis (True 9:18 Proportions + Hardware Buttons) */
 .waisted-iphone {
-  width: 436px;
-  height: 546px;
-  background: #141920;
-  border: 2px solid #d46632;
+  position: relative;
+  width: 374px;
+  height: 710px;
   border-radius: 54px;
-  padding: 12px;
+  padding: 11px;
+  background: linear-gradient(160deg, #272c35 0%, #11151c 42%, #0c0f15 100%);
   box-shadow:
-    0 12px 28px rgba(15, 23, 42, 0.1),
-    0 36px 80px rgba(15, 23, 42, 0.22);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.2),
+    inset 0 0 0 3px #0a0d12,
+    0 0 0 1.5px #454d59,
+    0 18px 38px rgba(15, 23, 42, 0.12),
+    0 42px 92px rgba(15, 23, 42, 0.22);
   flex-shrink: 0;
+}
+
+/* Left Action + Volume Buttons */
+.waisted-iphone::before {
+  content: "";
+  position: absolute;
+  left: -3.5px;
+  top: 126px;
+  width: 3px;
+  height: 28px;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(180deg, #646e7d, #363d47);
+  box-shadow:
+    0 48px 0 0 #48505d,
+    0 66px 0 0 #48505d,
+    0 106px 0 0 #48505d,
+    0 124px 0 0 #48505d;
+}
+
+/* Right Side Power Button */
+.waisted-iphone::after {
+  content: "";
+  position: absolute;
+  right: -3.5px;
+  top: 192px;
+  width: 3px;
+  height: 74px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(180deg, #646e7d, #363d47);
 }
 
 .waisted-screen {
   width: 100%;
   height: 100%;
-  border-radius: 42px;
+  border-radius: 44px;
   background: linear-gradient(180deg, #e2f2eb 0%, #f5f7f9 36%, #f5f7f9 100%);
   padding: 16px 22px 24px;
   display: flex;
@@ -1285,7 +1317,8 @@ body.penny-mobile-body {
   padding: 0;
   overflow: hidden;
   background: #eef6f2;
-  height: 504px;
+  height: 688px;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
 
 .waisted-chat-video {
@@ -1294,7 +1327,7 @@ body.penny-mobile-body {
   display: block;
   object-fit: cover;
   object-position: top center;
-  border-radius: 42px;
+  border-radius: 44px;
   cursor: pointer;
 }
 
@@ -1464,13 +1497,13 @@ body.penny-mobile-body {
 }
 
 .floating-receipt-left {
-  left: 16px;
-  top: 136px;
+  left: 24px;
+  top: 206px;
 }
 
 .floating-receipt-right {
-  right: 16px;
-  top: 204px;
+  right: 24px;
+  top: 344px;
 }
 
 .receipt-logo {
@@ -1580,14 +1613,118 @@ body.penny-mobile-body {
   border: 1px solid #e8edf2;
   border-radius: 20px;
   padding: 18px 20px;
-  min-height: 196px;
+  min-height: 208px;
   box-shadow:
     0 2px 6px rgba(15, 23, 42, 0.03),
     0 12px 28px rgba(15, 23, 42, 0.05);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 14px;
+}
+
+.bento-chart-widget {
+  padding: 18px 20px 16px;
+}
+
+.chart-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chart-mini-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #8492a6;
+}
+
+.chart-mini-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #475569;
+  background: #f1f5f9;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.chart-badge-green {
+  background: #e5f4ed;
+  color: #155e47;
+}
+
+.donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
+  padding: 4px 2px 2px;
+}
+
+.donut-svg {
+  width: 122px;
+  height: 122px;
+  flex-shrink: 0;
+}
+
+.donut-center-val {
+  font-family: var(--ios-font);
+  font-size: 16px;
+  font-weight: 700;
+  fill: #0f172a;
+  letter-spacing: -0.03em;
+}
+
+.donut-center-sub {
+  font-family: var(--ios-font);
+  font-size: 10px;
+  font-weight: 600;
+  fill: #8492a6;
+}
+
+.donut-legend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #475569;
+}
+
+.legend-row strong {
+  margin-left: auto;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.legend-dot {
+  width: 8.5px;
+  height: 8.5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.bars-svg,
+.pace-card-svg {
+  width: 100%;
+  height: 128px;
+  display: block;
+}
+
+.bar-month {
+  font-family: var(--ios-font);
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: #8492a6;
 }
 
 .bento-app-head {
@@ -1805,23 +1942,23 @@ body.penny-mobile-body {
     padding: 0 18px 20px;
   }
   .waisted-iphone {
-    width: min(358px, 100%);
+    width: min(326px, 92%);
     height: auto;
-    border-radius: 44px;
+    border-radius: 48px;
     padding: 10px;
   }
   .waisted-screen {
-    border-radius: 35px;
+    border-radius: 39px;
     padding: 14px 16px 18px;
     gap: 12px;
   }
   .waisted-screen-video {
     padding: 0;
     height: auto;
-    aspect-ratio: 408 / 504;
+    aspect-ratio: 352 / 688;
   }
   .waisted-chat-video {
-    border-radius: 35px;
+    border-radius: 39px;
   }
   .waisted-figure {
     font-size: 2.15rem;

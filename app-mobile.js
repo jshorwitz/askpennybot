@@ -9,7 +9,7 @@ const CANCEL_URLS = [
   { rx: /netflix/i, name: 'Netflix', logo: './brand-logos/hulu.png', url: 'https://www.netflix.com/cancelplan' },
   { rx: /hulu/i, name: 'Hulu (No Ads)', logo: './brand-logos/hulu.png', url: 'https://secure.hulu.com/account' },
   { rx: /xfinity|comcast/i, name: 'Xfinity Fiber', logo: './brand-logos/xfinity.png', url: 'https://www.xfinity.com' },
-  { rx: /apple\.com\/bill|itunes|app store|icloud/i, name: 'iCloud+ / Apple', logo: './brand-logos/icloud.png', url: 'https://apps.apple.com/account/subscriptions' },
+  { rx: /apple\.com\/bill|itunes|app store|icloud/i, name: 'iCloud+ / Apple', logo: './brand-logos/apple-icloud.png', url: 'https://apps.apple.com/account/subscriptions' },
   { rx: /verizon/i, name: 'Verizon Wireless', logo: './brand-logos/verizon.png', url: 'https://www.verizon.com' },
 ];
 
@@ -26,7 +26,7 @@ const FINANCIAL_MCPS = [
     id: 'monarch',
     logo: './brand-logos/monarch-money.png',
     name: 'Monarch',
-    url: 'https://api.monarchmoney.com/mcp',
+    url: 'https://api.monarch.com/mcp',
     sub: 'Read + Write',
     featured: false,
   },
@@ -36,14 +36,6 @@ const FINANCIAL_MCPS = [
     name: 'YNAB',
     url: 'https://api.ynab.com/v1/mcp',
     sub: 'Read + Write',
-    featured: false,
-  },
-  {
-    id: 'copilot',
-    logo: './brand-logos/copilot-money.png',
-    name: 'Copilot',
-    url: 'https://mcp.copilot.money/v1',
-    sub: 'Read-only',
     featured: false,
   },
 ];
@@ -150,7 +142,7 @@ const DEFAULT_STATE = {
       url: 'https://secure.hulu.com/account',
     },
     { id: 'b3', day: '15th', name: 'State Farm Auto', logo: './brand-logos/state-farm.png', rail: 'Checking ...8821', cardKey: 'checking', amount: 218.0, paid: true, watchlist: false, url: '' },
-    { id: 'b4', day: '22nd', name: 'iCloud+ 2TB Family', logo: './brand-logos/icloud.png', rail: 'Apple Card ...1904', cardKey: 'apple', amount: 9.99, paid: true, watchlist: false, url: 'https://apps.apple.com/account/subscriptions' },
+    { id: 'b4', day: '22nd', name: 'iCloud+ 2TB Family', logo: './brand-logos/apple-icloud.png', rail: 'Apple Card ...1904', cardKey: 'apple', amount: 9.99, paid: true, watchlist: false, url: 'https://apps.apple.com/account/subscriptions' },
     { id: 'b6', day: '30th', name: 'Verizon Wireless', logo: './brand-logos/verizon.png', rail: 'Checking ...8821', cardKey: 'checking', amount: 142.0, paid: false, watchlist: false, url: 'https://www.verizon.com' },
   ],
   buckets: [
