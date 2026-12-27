@@ -23,23 +23,51 @@
           <span class="site-brand-word">Penny</span>
         </a>
 
-        <a class="header-get-pill" href="./app.html">Get the app</a>
+        <div class="header-actions">
+          <a class="header-demo-link" href="./app.html">Try demo</a>
+          <a class="header-get-pill" href="#testflight-form" id="btn-header-testflight">Join TestFlight</a>
+        </div>
       </header>
 
       <section class="consumer-hero-copy" aria-labelledby="hero-heading">
+        <div class="beta-eyebrow-pill">
+          <span class="beta-live-dot" aria-hidden="true"></span>
+          <span>iOS TestFlight Beta &middot; Early Access</span>
+        </div>
+
         <h1 id="hero-heading">
           Don&rsquo;t track your budget<br />and fill out spreadsheets.<br />Let AI manage it.
         </h1>
         <p class="consumer-hero-sub">
           Built for busy families, not finance people. Zero setup &middot; check spending and lower bills on the go just by asking.
         </p>
-        <a class="hero-cta-pill" href="./app.html">
-          <span>Get Penny for iPhone</span>
-          <span class="copper-arrow-disc" aria-hidden="true">&darr;</span>
-        </a>
+
+        <!-- Clean 1-Field iOS TestFlight Beta Form -->
+        <form class="testflight-pill-form" id="testflight-form" novalidate>
+          <label class="visually-hidden" for="testflight-email">Apple ID email for TestFlight</label>
+          <input
+            type="email"
+            id="testflight-email"
+            name="email"
+            class="testflight-input"
+            placeholder="Enter Apple ID email for TestFlight…"
+            autocomplete="email"
+            required
+          />
+          <button type="submit" class="testflight-submit-btn" id="testflight-submit-btn">
+            <span id="testflight-submit-label">Join iOS Beta</span>
+            <span class="copper-arrow-disc copper-arrow-sm" aria-hidden="true">&rarr;</span>
+          </button>
+        </form>
+
+        <div class="testflight-feedback" id="testflight-feedback" hidden aria-live="polite"></div>
+
+        <p class="hero-demo-subnote">
+          Free during iOS TestFlight beta &middot; <a href="./app.html">Try instant interactive preview &rarr;</a>
+        </p>
       </section>
 
-      <!-- Single True-Proportion Titanium iPhone 16 Pro (Zero Side Clutter) -->
+      <!-- Single True-Proportion Titanium iPhone 16 Pro (In-Chat Cards Video) -->
       <div class="hero-device-composition">
         <div class="waisted-iphone">
           <div class="waisted-screen waisted-screen-video">
@@ -52,7 +80,7 @@
               muted
               playsinline
               preload="auto"
-              aria-label="Live iPhone demo of Penny updating the December budget pace chart and lowering monthly bills by voice"
+              aria-label="Live iPhone demo of Penny sending interactive budget pace charts and bill-reduction cards directly inside the chat"
             >
               <source src="./media/penny-chat-demo.webm" type="video/webm" />
               <source src="./media/penny-chat-demo.mp4" type="video/mp4" />
@@ -71,7 +99,7 @@
       </div>
     </div>
 
-    <!-- Clean Data-First Chart Showcase (Zero App-Icon Clutter) -->
+    <!-- Clean Data-First Chart Showcase -->
     <main class="consumer-lower">
       <section class="bento-trio" aria-label="Household financial charts">
         <!-- Chart 1: Spending Breakdown Donut -->
@@ -84,9 +112,7 @@
 
             <div class="donut-layout">
               <svg class="donut-svg" viewBox="0 0 120 120" aria-hidden="true">
-                <!-- Background ring -->
                 <circle cx="60" cy="60" r="44" fill="none" stroke="#f1f5f9" stroke-width="15" />
-                <!-- Home & Utilities 42% (circumference = 276.46 -> 116.1) -->
                 <circle
                   cx="60"
                   cy="60"
@@ -98,7 +124,6 @@
                   stroke-dashoffset="0"
                   transform="rotate(-90 60 60)"
                 />
-                <!-- Food & Groceries 27% (74.6) -->
                 <circle
                   cx="60"
                   cy="60"
@@ -110,7 +135,6 @@
                   stroke-dashoffset="-116"
                   transform="rotate(-90 60 60)"
                 />
-                <!-- Kids & Sports 19% (52.5) -->
                 <circle
                   cx="60"
                   cy="60"
@@ -122,7 +146,6 @@
                   stroke-dashoffset="-191"
                   transform="rotate(-90 60 60)"
                 />
-                <!-- Subscriptions 12% -->
                 <circle
                   cx="60"
                   cy="60"
@@ -163,19 +186,15 @@
 
             <svg class="bars-svg" viewBox="0 0 264 118" aria-hidden="true">
               <line x1="6" y1="94" x2="258" y2="94" stroke="#e8eef4" stroke-width="1.2" />
-              <!-- Sep -->
               <rect x="20" y="30" width="14" height="64" rx="4" fill="#196b52" />
               <rect x="37" y="42" width="14" height="52" rx="4" fill="#d9e2ec" />
               <text x="35" y="110" text-anchor="middle" class="bar-month">Sep</text>
-              <!-- Oct -->
               <rect x="82" y="26" width="14" height="68" rx="4" fill="#196b52" />
               <rect x="99" y="36" width="14" height="58" rx="4" fill="#d9e2ec" />
               <text x="97" y="110" text-anchor="middle" class="bar-month">Oct</text>
-              <!-- Nov -->
               <rect x="144" y="28" width="14" height="66" rx="4" fill="#196b52" />
               <rect x="161" y="45" width="14" height="49" rx="4" fill="#d9e2ec" />
               <text x="159" y="110" text-anchor="middle" class="bar-month">Nov</text>
-              <!-- Dec -->
               <rect x="206" y="22" width="14" height="72" rx="4" fill="#196b52" />
               <rect x="223" y="49" width="14" height="45" rx="4" fill="#d46632" />
               <text x="221" y="110" text-anchor="middle" class="bar-month">Dec</text>
@@ -204,9 +223,7 @@
                 </linearGradient>
               </defs>
               <line x1="8" y1="94" x2="256" y2="94" stroke="#e8eef4" stroke-width="1.2" />
-              <!-- Target Budget Dashed Line -->
               <line x1="10" y1="88" x2="252" y2="18" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4" />
-              <!-- Actual Spend Curve -->
               <path d="M 10 88 C 62 82, 114 70, 162 56 S 204 45, 224 41 L 224 94 L 10 94 Z" fill="url(#bentoPaceGrad)" />
               <path d="M 10 88 C 62 82, 114 70, 162 56 S 204 45, 224 41" fill="none" stroke="#196b52" stroke-width="3" stroke-linecap="round" />
               <circle cx="224" cy="41" r="5" fill="#196b52" stroke="#ffffff" stroke-width="2" />
@@ -222,7 +239,7 @@
         </article>
       </section>
 
-      <!-- Dark Spruce & Copper Closing Banner -->
+      <!-- Dark Spruce & Copper TestFlight Beta Closing Banner -->
       <section class="closing-banner" aria-labelledby="closing-heading">
         <div class="closing-left">
           <span class="penny-squircle closing-squircle" aria-hidden="true">
@@ -234,19 +251,21 @@
             </svg>
           </span>
           <div>
-            <h2 id="closing-heading">Try Penny on the go.</h2>
-            <p>Ready in 60 seconds. Free instant demo on iPhone or Mac.</p>
+            <h2 id="closing-heading">Get early access on TestFlight.</h2>
+            <p>New iOS beta invites go out weekly &middot; Free during beta.</p>
           </div>
         </div>
 
-        <a class="closing-cta-pill" href="./app.html">Open on iPhone &rarr;</a>
+        <div class="closing-actions">
+          <a class="closing-cta-pill" href="#testflight-form" id="btn-footer-testflight">Request TestFlight Invite &uarr;</a>
+        </div>
       </section>
 
       <footer class="minimal-footer">
         <span>Penny &middot; askpenny.bot</span>
         <div class="minimal-footer-links">
-          <a href="./app.html">iPhone App</a>
-          <a href="./downloads/AskPennyBot-Local.zip">Download for Mac</a>
+          <a href="./app.html">Interactive Preview</a>
+          <a href="./downloads/AskPennyBot-Local.zip">Mac CLI Beta</a>
         </div>
       </footer>
     </main>

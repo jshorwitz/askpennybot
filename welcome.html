@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Welcome to Penny Pro &amp; TestFlight Beta</title>
+    <link rel="stylesheet" href="./penny.css" />
+  </head>
+  <body style="background: linear-gradient(180deg, #d9efe6 0%, #f6faf8 55%, #ffffff 100%); min-height: 100vh;">
+    <div style="max-width: 620px; margin: 0 auto; padding: 56px 24px;">
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 28px; padding: 36px 32px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08); text-align: center;">
+        <a class="site-brand" href="./" style="justify-content: center; margin-bottom: 18px;">
+          <span class="penny-squircle" aria-hidden="true">
+            <svg class="penny-mark-svg" viewBox="0 0 100 100">
+              <path
+                fill="currentColor"
+                d="M22.3 85.46a45 45 0 1 1 27.7 9.54l0-10a35 35 0 1 0-21.55-7.42z m9.5 3.04l0-48a21.7 21.7 0 1 1 21.7 21.7l-0.5 0a5.2 5.2 0 0 1 0-10.4l0.5 0a11.3 11.3 0 1 0-11.3-11.3l0 48a5.2 5.2 0 0 1-10.4 0z"
+              />
+            </svg>
+          </span>
+          <span class="site-brand-word">Penny</span>
+        </a>
+
+        <div class="beta-eyebrow-pill" style="margin: 0 auto 14px;">
+          <span class="beta-live-dot"></span>
+          <span id="welcome-status-pill">Founding Member &middot; iOS TestFlight</span>
+        </div>
+
+        <h1 style="font-size: 2rem; letter-spacing: -0.035em; margin: 0 0 10px; color: #0f172a;">
+          You&rsquo;re in the Penny Beta.
+        </h1>
+        <p id="welcome-subtitle" style="color: #475569; font-size: 0.98rem; line-height: 1.45; margin: 0 0 24px;">
+          Your priority iOS TestFlight invite and Penny Pro license key are ready below.
+        </p>
+
+        <div id="license-card" style="background: #f6faf8; border: 1.5px solid #cce3d8; border-radius: 18px; padding: 18px; margin-bottom: 24px;">
+          <div style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: #196b52; text-transform: uppercase; margin-bottom: 6px;">
+            Penny Pro License Key
+          </div>
+          <div id="license-key-display" style="font-family: var(--ios-mono); font-size: 1.25rem; font-weight: 700; color: #0f172a; letter-spacing: 0.06em;">
+            Verifying session…
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <a class="header-get-pill" href="./app.html" style="padding: 13px 24px; font-size: 0.95rem;">Open iPhone Preview &rarr;</a>
+          <a class="header-demo-link" href="./downloads/AskPennyBot-Local.zip" style="padding: 13px 20px; border: 1px solid #cbd5e1; border-radius: 999px;">Download Mac CLI</a>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get('session_id');
+      const keyEl = document.getElementById('license-key-display');
+      const subEl = document.getElementById('welcome-subtitle');
+      const apiBase = typeof window.PENNY_BILLING_API === 'string' ? window.PENNY_BILLING_API : '';
+
+      if (!sessionId) {
+        if (keyEl) keyEl.textContent = 'TESTFLIGHT-BETA-QUEUED';
+        if (subEl) subEl.textContent = 'Watch your Apple ID inbox for your TestFlight invitation from Penny.';
+      } else {
+        fetch(`${apiBase}/api/session-license?session_id=${encodeURIComponent(sessionId)}`)
+          .then((r) => r.json())
+          .then((d) => {
+            if (d?.licenseKey && keyEl) {
+              keyEl.textContent = d.licenseKey;
+              if (d.email && subEl) {
+                subEl.textContent = `Activated for ${d.email}. Your priority Apple TestFlight invite has been queued.`;
+              }
+            } else if (keyEl) {
+              keyEl.textContent = 'PENDING-CONFIRMATION';
+            }
+          })
+          .catch(() => {
+            if (keyEl) keyEl.textContent = 'CHECK-EMAIL-FOR-KEY';
+          });
+      }
+    </script>
+  </body>
+</html>
