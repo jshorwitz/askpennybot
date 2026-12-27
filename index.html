@@ -2,210 +2,279 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>askpenny.bot - Private On-Device Family Bot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Penny for iPhone - Private Family CFO on Quicken Simplifi MCP</title>
     <link rel="manifest" href="./manifest.json" />
     <link rel="stylesheet" href="./penny.css" />
   </head>
   <body>
-    <div class="shell">
-      <header class="nav">
-        <a class="wordmark" href="./" aria-label="askpenny.bot home">
-          <span class="coin-mark" aria-hidden="true">1¢</span>
-          <span>askpenny<span class="wordmark-dot">.bot</span></span>
+    <div class="showcase-upper">
+      <header class="site-nav">
+        <a class="site-brand" href="./" aria-label="Penny home">
+          <span class="penny-squircle" aria-hidden="true">
+            <svg class="penny-mark-svg" viewBox="0 0 100 100"><path fill="currentColor" d="M22.3 85.46a45 45 0 1 1 27.7 9.54l0-10a35 35 0 1 0-21.55-7.42z m9.5 3.04l0-48a21.7 21.7 0 1 1 21.7 21.7l-0.5 0a5.2 5.2 0 0 1 0-10.4l0.5 0a11.3 11.3 0 1 0-11.3-11.3l0 48a5.2 5.2 0 0 1-10.4 0z"/></svg>
+          </span>
+          <span class="site-brand-word">Penny</span>
+          <span class="site-brand-domain">askpenny.bot</span>
         </a>
-        <nav class="nav-links" aria-label="Main">
-          <a href="./downloads/AskPennyBot-Local.zip">Mac &amp; PC (.zip)</a>
-          <a href="./app.html" class="nav-pill">Open App &rarr;</a>
+
+        <nav class="site-nav-links" aria-label="Primary">
+          <a href="#inside-app">Inside the app</a>
+          <a href="#mcps">1-Click MCPs</a>
+          <a href="#sports">Sports &amp; School</a>
+          <a href="./downloads/AskPennyBot-Local.zip">Local Mac CLI</a>
+          <a href="./app.html" class="site-nav-cta">Open iPhone App</a>
         </nav>
       </header>
 
-      <main>
-        <section class="hero" aria-labelledby="hero-heading">
-          <div>
-            <div class="penny-artifact">
-              <span class="penny-coin-lg" aria-hidden="true">1¢</span>
-              <span class="eyebrow">Runs on your phone &amp; Mac &middot; Zero cloud</span>
-            </div>
-
-            <h1 id="hero-heading">
-              Calm your family money and life. <span>Never on a cloud.</span>
-            </h1>
-
-            <p class="intro">
-              Drop a bank CSV or kids' sports calendar. Penny guards your checking safety floor, kills forgotten subscriptions, finds kids' gear deals, and catches carpool overlaps right on your device.
-            </p>
-
-            <div class="cta-group">
-              <a class="cta-primary" href="./app.html">
-                Open Private App <span aria-hidden="true">&rarr;</span>
-              </a>
-              <a class="cta-secondary" href="./downloads/AskPennyBot-Local.zip">
-                Download Mac &amp; PC
-              </a>
-            </div>
-
-            <ul class="facts" aria-label="Privacy guarantees">
-              <li>
-                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.42l2.543 2.544 6.543-6.544a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                Works offline
-              </li>
-              <li>
-                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.42l2.543 2.544 6.543-6.544a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                Network-locked CSP
-              </li>
-              <li>
-                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.42l2.543 2.544 6.543-6.544a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                AES-256 vault file
-              </li>
-              <li>
-                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.42l2.543 2.544 6.543-6.544a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                Free forever
-              </li>
-            </ul>
-          </div>
-
-          <!-- Interactive Live Penny Device Preview -->
-          <aside class="stage-frame" aria-label="Interactive Penny preview">
-            <div class="stage-top">
-              <div class="stage-tabs" role="tablist" aria-label="Preview modes">
-                <button type="button" class="stage-tab" role="tab" data-view="floor" aria-selected="true">Floor</button>
-                <button type="button" class="stage-tab" role="tab" data-view="leaks" aria-selected="false">Leaks</button>
-                <button type="button" class="stage-tab" role="tab" data-view="deals" aria-selected="false">Deals</button>
-                <button type="button" class="stage-tab" role="tab" data-view="carpool" aria-selected="false">Carpool</button>
-              </div>
-              <span class="lock-chip">On-Device</span>
-            </div>
-
-            <div class="stage-canvas" id="stage-canvas" aria-live="polite"></div>
-          </aside>
-        </section>
-
-        <section class="editorial-three" aria-label="Why families use Penny">
-          <article>
-            <div class="ed-icon" aria-hidden="true">$</div>
-            <h2>Guard your checking floor</h2>
-            <p>Set one hard safety line and weekly caps. Test "Can we afford $320 ski passes?" in two seconds before you swipe.</p>
-          </article>
-
-          <article>
-            <div class="ed-icon" aria-hidden="true">%</div>
-            <h2>Kill leaks &amp; pinch deals</h2>
-            <p>Spot duplicate app trials with 1-click cancel links and save 30-50% on kids' cleats, sneakers, and winter shells.</p>
-          </article>
-
-          <article>
-            <div class="ed-icon" aria-hidden="true">&#x2713;</div>
-            <h2>Runs on your hardware</h2>
-            <p>Add to your iPhone Home Screen (offline-locked) or unzip the double-click Mac &amp; PC app on <code>127.0.0.1</code>.</p>
-          </article>
-        </section>
-      </main>
-
-      <footer class="site-footer">
-        <span>One private vault for your family's money, bills, and schedules.</span>
-        <div class="footer-links">
-          <a href="./app.html">Launch Web / iOS App</a>
-          <a href="./downloads/AskPennyBot-Local.zip">Download Mac &amp; PC (.zip)</a>
+      <section class="hero-center" aria-labelledby="hero-heading">
+        <div class="hero-title-row">
+          <span class="penny-squircle penny-squircle-lg" aria-hidden="true">
+            <svg class="penny-mark-svg" viewBox="0 0 100 100"><path fill="currentColor" d="M22.3 85.46a45 45 0 1 1 27.7 9.54l0-10a35 35 0 1 0-21.55-7.42z m9.5 3.04l0-48a21.7 21.7 0 1 1 21.7 21.7l-0.5 0a5.2 5.2 0 0 1 0-10.4l0.5 0a11.3 11.3 0 1 0-11.3-11.3l0 48a5.2 5.2 0 0 1-10.4 0z"/></svg>
+          </span>
+          <h1 id="hero-heading">Penny for iPhone</h1>
         </div>
-      </footer>
+
+        <p class="hero-sub">
+          Talk to your family budget on your iPhone. Connect Quicken Simplifi &amp; kids' sports in one tap, and let Penny call to cancel or lower bills.
+        </p>
+
+        <div class="hero-cta-stack">
+          <a class="hero-cta-pill" href="./app.html">
+            <span>Get Penny on iPhone</span>
+            <span class="copper-arrow-disc" aria-hidden="true">&darr;</span>
+          </a>
+          <p class="hero-compat">
+            iPhone &amp; Apple Silicon &nbsp;&middot;&nbsp; Hex Local Voice &nbsp;&middot;&nbsp; Quicken Simplifi 1-Click MCP
+          </p>
+        </div>
+      </section>
+
+      <div id="inside-app" class="screen-switcher" role="tablist" aria-label="Penny iPhone screens">
+        <button type="button" class="switch-tab" role="tab" data-screen="home" aria-selected="true">Family Home</button>
+        <button type="button" class="switch-tab" role="tab" data-screen="talk" aria-selected="false">Talk &amp; Update Penny</button>
+        <button type="button" class="switch-tab" role="tab" data-screen="connect" aria-selected="false">1-Click Financial MCPs</button>
+        <button type="button" class="switch-tab" role="tab" data-screen="budget" aria-selected="false">Monthly Budget</button>
+        <button type="button" class="switch-tab" role="tab" data-screen="bills" aria-selected="false">Cancel &amp; Call Sheet</button>
+      </div>
+
+      <section class="phones-stage" aria-label="Interactive Penny iPhone app preview">
+        <!-- Left Companion iPhone: 0. Welcome & 1-Click Financial MCPs + Sports -->
+        <div class="iphone-bezel iphone-bezel-side" id="side-phone-left" data-jump="connect" title="Inspect 1-Click Financial MCP & Sports onboarding">
+          <div class="iphone-screen">
+            <div class="ios-statusbar">
+              <span>9:41</span>
+              <span class="dynamic-island" aria-hidden="true"></span>
+              <span class="ios-status-icons">5G &bull; 100%</span>
+            </div>
+            <div class="ios-body" id="side-left-body"></div>
+          </div>
+        </div>
+
+        <!-- Center Interactive Hero iPhone -->
+        <div class="iphone-bezel iphone-bezel-hero">
+          <div class="iphone-screen">
+            <div class="ios-statusbar">
+              <span>9:41</span>
+              <span class="dynamic-island" aria-hidden="true"></span>
+              <span class="ios-status-icons">Wi-Fi &bull; 100%</span>
+            </div>
+            <div class="ios-body" id="hero-phone-body" aria-live="polite"></div>
+
+            <!-- Floating 5-Tab Penny iOS Dock with Bespoke Woven Coin-Orbit Mark -->
+            <nav class="ios-tab-dock" aria-label="Penny iPhone tab bar">
+              <button type="button" class="ios-dock-btn" data-dock="home" aria-selected="true">
+                <svg class="ios-dock-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+                <span>Home</span>
+              </button>
+              <button type="button" class="ios-dock-btn" data-dock="budget" aria-selected="false">
+                <svg class="ios-dock-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>
+                <span>Budget</span>
+              </button>
+              <button type="button" class="ios-dock-center" data-dock="talk" aria-label="Talk to Penny">
+                <svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M22.3 85.46a45 45 0 1 1 27.7 9.54l0-10a35 35 0 1 0-21.55-7.42z m9.5 3.04l0-48a21.7 21.7 0 1 1 21.7 21.7l-0.5 0a5.2 5.2 0 0 1 0-10.4l0.5 0a11.3 11.3 0 1 0-11.3-11.3l0 48a5.2 5.2 0 0 1-10.4 0z"/></svg>
+                <span>Penny</span>
+              </button>
+              <button type="button" class="ios-dock-btn" data-dock="bills" aria-selected="false">
+                <svg class="ios-dock-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+                <span>Bills</span>
+              </button>
+              <button type="button" class="ios-dock-btn" data-dock="connect" aria-selected="false">
+                <svg class="ios-dock-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
+                <span>Connect</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+
+        <!-- Right Companion iPhone: 5. Talk & Update Penny (Xfinity Call + Hulu Block + PlayMetrics) -->
+        <div class="iphone-bezel iphone-bezel-side" id="side-phone-right" data-jump="talk" title="Inspect Talk & Update Penny call receipt">
+          <div class="iphone-screen">
+            <div class="ios-statusbar">
+              <span>9:41</span>
+              <span class="dynamic-island" aria-hidden="true"></span>
+              <span class="ios-status-icons">5G &bull; 100%</span>
+            </div>
+            <div class="ios-body" id="side-right-body"></div>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <script type="module">
-      const VIEWS = {
-        floor: `
-          <div>
-            <div class="stage-metric-label">Cushion Above $12,000 Safety Floor</div>
-            <div class="stage-metric-big">+$12,800</div>
-            <div class="stage-meter"><div class="stage-meter-fill" style="width: 68%;"></div></div>
-          </div>
-          <div class="stage-rows">
-            <div class="stage-row">
-              <span><strong>$320</strong> Weekend ski passes?</span>
-              <span class="tag tag-green">Safe &middot; Fits Cap</span>
-            </div>
-            <div class="stage-row">
-              <span>Groceries pace ($210 / $300 wk)</span>
-              <span class="tag tag-green">70%</span>
-            </div>
-          </div>
-        `,
-        leaks: `
-          <div>
-            <div class="stage-metric-label">Forgotten Subscriptions Found</div>
-            <div class="stage-metric-big" style="color: var(--copper);">$242/mo</div>
-          </div>
-          <div class="stage-rows">
-            <div class="stage-row">
-              <span><strong>Apple App Store</strong> (5 trials)</span>
-              <span class="tag tag-red">$114.95 &middot; Cut</span>
-            </div>
-            <div class="stage-row">
-              <span><strong>Hulu + Live TV</strong></span>
-              <span class="tag tag-red">$89.99 &middot; Cut</span>
-            </div>
-            <div class="stage-row">
-              <span><strong>Prime Video Channels</strong></span>
-              <span class="tag tag-copper">$27.98 &middot; Cut</span>
-            </div>
-          </div>
-        `,
-        deals: `
-          <div>
-            <div class="stage-metric-label">Kids Clothes &amp; Gear Pinches</div>
-            <div class="stage-metric-big" style="color: var(--forest);">Save 42%</div>
-          </div>
-          <div class="stage-rows">
-            <div class="stage-row">
-              <span><strong>Youth Soccer Cleats</strong> (Promo)</span>
-              <span class="tag tag-green">27% Off</span>
-            </div>
-            <div class="stage-row">
-              <span><strong>Nike Fleece &amp; Sneakers</strong></span>
-              <span class="tag tag-green">$30 + Free Ship</span>
-            </div>
-            <div class="stage-row">
-              <span><strong>Outgrown Rain Shell Trade-In</strong></span>
-              <span class="tag tag-copper">+$40 Credit</span>
-            </div>
-          </div>
-        `,
-        carpool: `
-          <div>
-            <div class="stage-metric-label">Wednesday School &amp; Sports Radar</div>
-            <div class="stage-metric-big">1 Overlap</div>
-          </div>
-          <div class="stage-rows">
-            <div class="stage-row">
-              <span><strong>4:30 PM</strong> U11 Soccer (Field 2)</span>
-              <span class="tag tag-copper">Parent A</span>
-            </div>
-            <div class="stage-row">
-              <span><strong>5:00 PM</strong> Winter Concert</span>
-              <span class="tag tag-copper">Parent B</span>
-            </div>
-            <div class="stage-row">
-              <span><strong>Sat 9:00 AM</strong> Futsal Match</span>
-              <span class="tag tag-green">Clear</span>
-            </div>
-          </div>
-        `,
-      };
+    <main class="showcase-lower">
+      <p class="stage-caption" id="stage-caption">
+        Tap the center Penny button to have Penny call Xfinity, block unused Hulu on Amex, or sync PlayMetrics &amp; GameChanger with zero email access.
+      </p>
 
-      const canvas = document.getElementById('stage-canvas');
-      function renderView(k) {
-        canvas.innerHTML = VIEWS[k] || VIEWS.floor;
-      }
-      renderView('floor');
+      <section class="pillars-grid" id="privacy" aria-label="Architecture pillars">
+        <article class="pillar-card">
+          <div class="ios-row-between">
+            <span class="ios-kicker" style="color:var(--ios-brand);">1-Click Financial MCPs</span>
+            <span class="ios-pill ios-pill-copper">Zero Plaid keys</span>
+          </div>
+          <h3>Quicken Simplifi, Monarch, YNAB &amp; Copilot</h3>
+          <p>
+            Authenticate straight against your finance app's official OAuth MCP in one tap, or drop an offline bank CSV on your iPhone.
+          </p>
+        </article>
 
-      for (const tab of document.querySelectorAll('.stage-tab')) {
-        tab.addEventListener('click', () => {
-          for (const t of document.querySelectorAll('.stage-tab')) {
-            t.setAttribute('aria-selected', String(t === tab));
-          }
-          renderView(tab.getAttribute('data-view'));
-        });
-      }
-    </script>
+        <article class="pillar-card">
+          <div class="ios-row-between">
+            <span class="ios-kicker" style="color:var(--ios-brand);">Hex Voice + Apple Silicon</span>
+            <span class="ios-pill ios-pill-copper">100% On-Device</span>
+          </div>
+          <h3>Private speech and local reasoning</h3>
+          <p>
+            Hex transcribes your voice locally and Apple Silicon updates your budget on-device. Zero OpenAI or Grok chat logs.
+          </p>
+        </article>
+
+        <article class="pillar-card">
+          <div class="ios-row-between">
+            <span class="ios-kicker" style="color:var(--ios-brand);">Built for Both Partners</span>
+            <span class="ios-pill ios-pill-copper">Opt-in Calling</span>
+          </div>
+          <h3>Penny calls to cancel, card lock &amp; sports sync</h3>
+          <p>
+            Approve a pre-call script so Penny waits on hold to cancel or lower bills, block renewals on Amex, and sync kids' sports without email access.
+          </p>
+        </article>
+      </section>
+
+      <section class="mcp-directory-card" id="mcps" aria-labelledby="mcps-heading">
+        <div class="mcp-directory-head">
+          <div>
+            <div class="ios-kicker" style="color:var(--ios-brand);">Official Financial MCPs &amp; Kids' Sports Connectors</div>
+            <h2 id="mcps-heading">Connect the apps your family already uses. No inbox access required.</h2>
+          </div>
+          <a href="./app.html" class="ios-pill ios-pill-green" style="text-decoration:none; padding:7px 13px; font-size:0.8rem;">
+            Launch iPhone Web App &rarr;
+          </a>
+        </div>
+
+        <div class="mcp-rows">
+          <a class="mcp-tile mcp-tile-featured" href="./app.html?mcp=quicken">
+            <div class="mcp-tile-left">
+              <img class="brand-logo-img" src="./brand-logos/quicken-simplifi.png" alt="Quicken Simplifi" />
+              <div>
+                <div class="mcp-tile-title">Quicken Simplifi</div>
+                <div class="mcp-tile-sub">mcp.quicken.com &middot; Official OAuth 2.1</div>
+              </div>
+            </div>
+            <span class="mcp-action-pill">Connect</span>
+          </a>
+
+          <a class="mcp-tile" href="./app.html?mcp=monarch">
+            <div class="mcp-tile-left">
+              <img class="brand-logo-img" src="./brand-logos/monarch-money.png" alt="Monarch Money" />
+              <div>
+                <div class="mcp-tile-title">Monarch Money</div>
+                <div class="mcp-tile-sub">Official MCP &middot; Read + Write</div>
+              </div>
+            </div>
+            <span class="mcp-action-pill">Install</span>
+          </a>
+
+          <a class="mcp-tile" href="./app.html?mcp=ynab">
+            <div class="mcp-tile-left">
+              <img class="brand-logo-img" src="./brand-logos/ynab.png" alt="YNAB" />
+              <div>
+                <div class="mcp-tile-title">YNAB</div>
+                <div class="mcp-tile-sub">Official MCP &middot; Envelopes &amp; caps</div>
+              </div>
+            </div>
+            <span class="mcp-action-pill">Install</span>
+          </a>
+
+          <a class="mcp-tile" href="./app.html?mcp=copilot">
+            <div class="mcp-tile-left">
+              <img class="brand-logo-img" src="./brand-logos/copilot-money.png" alt="Copilot Money" />
+              <div>
+                <div class="mcp-tile-title">Copilot Money</div>
+                <div class="mcp-tile-sub">Official MCP &middot; Recurrings &amp; pace</div>
+              </div>
+            </div>
+            <span class="mcp-action-pill">Install</span>
+          </a>
+        </div>
+
+        <div class="mcp-rows" id="sports" style="margin-top:12px;">
+          <a class="mcp-tile" href="./app.html?sports=playmetrics">
+            <div class="mcp-tile-left">
+              <img class="brand-logo-img" src="./brand-logos/playmetrics.png" alt="PlayMetrics" />
+              <div>
+                <div class="mcp-tile-title">PlayMetrics</div>
+                <div class="mcp-tile-sub">Direct .ics feed &middot; Zero email needed</div>
+              </div>
+            </div>
+            <span class="mcp-action-pill">Sync</span>
+          </a>
+
+          <a class="mcp-tile" href="./app.html?sports=gamechanger">
+            <div class="mcp-tile-left">
+              <img class="brand-logo-img" src="./brand-logos/gamechanger.png" alt="GameChanger" />
+              <div>
+                <div class="mcp-tile-title">GameChanger</div>
+                <div class="mcp-tile-sub">Direct .ics feed &middot; Zero email needed</div>
+              </div>
+            </div>
+            <span class="mcp-action-pill">Sync</span>
+          </a>
+
+          <a class="mcp-tile" href="./app.html?sports=teamsnap">
+            <div class="mcp-tile-left">
+              <img class="brand-logo-img" src="./brand-logos/teamsnap.png" alt="TeamSnap" />
+              <div>
+                <div class="mcp-tile-title">TeamSnap</div>
+                <div class="mcp-tile-sub">Direct .ics feed &middot; Zero email needed</div>
+              </div>
+            </div>
+            <span class="mcp-action-pill">Sync</span>
+          </a>
+
+          <a class="mcp-tile" href="./app.html?sports=parentsquare">
+            <div class="mcp-tile-left">
+              <img class="brand-logo-img" src="./brand-logos/parentsquare.png" alt="ParentSquare" />
+              <div>
+                <div class="mcp-tile-title">ParentSquare</div>
+                <div class="mcp-tile-sub">School calendar .ics &middot; Zero email needed</div>
+              </div>
+            </div>
+            <span class="mcp-action-pill">Sync</span>
+          </a>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span>Penny &middot; askpenny.bot &middot; Private on-device family CFO. Never ad-supported.</span>
+        <div class="site-footer-links">
+          <a href="./app.html">Open iPhone App</a>
+          <a href="./downloads/AskPennyBot-Local.zip">Download Mac &amp; CLI (.zip)</a>
+          <a href="./">Open Personal Vault</a>
+        </div>
+      </footer>
+    </main>
+
+    <script type="module" src="./blueprint.js"></script>
   </body>
 </html>

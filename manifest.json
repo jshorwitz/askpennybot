@@ -1,9 +1,9 @@
 {
-  "name": "AskPennyBot Private Family Vault",
-  "short_name": "AskPenny",
-  "description": "100% on-device private family budget, subscription kill-list, and household schedule bot.",
+  "name": "Penny for iPhone - Private Family CFO",
+  "short_name": "Penny",
+  "description": "100% on-device family budget, 1-click Quicken Simplifi MCP connector, subscription card lock, and Hex voice assistant.",
   "start_url": "./app.html",
   "display": "standalone",
-  "background_color": "#f6f7f4",
-  "theme_color": "#2e7f86"
+  "background_color": "#f5f6f8",
+  "theme_color": "#196b52"
 }

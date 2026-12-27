@@ -1,5 +1,5 @@
-const CACHE_NAME = 'askpenny-offline-v2';
-const ASSETS = ['./', './index.html', './app.html', './styles.css', './penny.css', './manifest.json'];
+const CACHE_NAME = 'penny-ios-offline-v3';
+const ASSETS = ['./', './blueprint.html', './blueprint.js', './app.html', './app-mobile.js', './penny.css', './manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
